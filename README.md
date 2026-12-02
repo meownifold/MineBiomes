@@ -1,4 +1,4 @@
-# cubiomes-profile
+# cubiomes-p
 
 Source and license details are in [NOTICE.md](NOTICE.md).
 
