@@ -1,5 +1,6 @@
 #include "cubiomes_profile.h"
 #include "biome_table.h"
+#include "climate_sampler.h"
 
 #include "finders.h"
 #include "util.h"
@@ -83,7 +84,7 @@ int cv_biome_available(int mc, int dim, int biome)
     if (world_status(mc, dim, 0) != CV_OK || biome < 0 || biome > 255)
         return 0;
     if (dim == DIM_OVERWORLD)
-        return isOverworld(mc, biome);
+        return mc == MC_26_3 ? cv_release_26_3_has_biome(biome) : isOverworld(mc, biome);
     if (dim == DIM_NETHER && mc < MC_1_16_1)
         return biome == nether_wastes;
     return biomeExists(mc, biome) && getDimension(biome) == dim;
@@ -121,11 +122,23 @@ static int generate_map(int mc, uint64_t seed, int dim, int large, int layer,
     if (layer && !cv_supports_climate(mc, dim))
         return CV_UNSUPPORTED;
 
+    if (cv_supports_climate(mc, dim)) {
+        int *values = malloc((size_t)width * height * sizeof(*values));
+        if (!values)
+            return CV_GENERATION_FAILED;
+        status = cv_configured_values(mc, seed, large, layer, scale, x, z, y, width, height,
+            NULL, NULL, NULL, NULL, NULL, 0, NULL, 0, values, width * height,
+            0, NULL, 0, NULL, 0, NULL, 0);
+        if (status != CV_OK)
+            free(values);
+        else
+            *result = values;
+        return status;
+    }
+
     Generator g;
     setupGenerator(&g, mc, large | FORCE_OCEAN_VARIANTS);
     applySeed(&g, dim, seed);
-    if (layer)
-        setClimateParaSeed(&g.bn, seed, large, layer - 1, -1);
     Range r = {scale, x, z, width, height, scale == 1 ? y : floordiv(y, 4), 1};
     return generate_cells(&g, r, result);
 }
@@ -217,8 +230,8 @@ static int apply_rules(const int64_t climate[NP_MAX], const int *bounds, int cou
 /* Match genBiomeNoiseScaled's three sampling modes, including its unshifted
  * preview for scales above 1:4. The 1:1 view uses the actual Voronoi source
  * at each block, so rules and built-in biomes share boundaries. */
-static int generate_custom_biomes(const Generator *g, Range r, const CvBiomeTable *table,
-    const int *bounds, int rule_count, int *ids)
+static int generate_profile(const Generator *g, Range r, int sampling, int biome_mc, int layer,
+    const CvBiomeTable *table, const int *bounds, int rule_count, int *ids)
 {
     Range src = r.scale == 1 ? getVoronoiSrcRange(r) : r;
     int *samples = ids;
@@ -230,19 +243,27 @@ static int generate_custom_biomes(const Generator *g, Range r, const CvBiomeTabl
     int step = r.scale > 4 ? r.scale / 4 : 1;
     uint64_t biome_tree_cursor = 0;
     int external_cursor = -1;
-    uint32_t flags = r.scale > 4 ? SAMPLE_NO_SHIFT : 0;
-    if (table)
-        flags |= SAMPLE_NO_BIOME;
     for (int y = 0; y < src.sy; y++) {
         for (int z = 0; z < src.sz; z++) {
             for (int x = 0; x < src.sx; x++) {
-                int64_t climate[NP_MAX];
-                int biome = sampleBiomeNoise(&g->bn, climate, (src.x+x)*step + step/2,
-                    src.y+y, (src.z+z)*step + step/2,
-                    r.scale > 4 ? &biome_tree_cursor : NULL, flags);
-                if (table)
-                    biome = cv_table_biome(table, climate, r.scale > 4 ? &external_cursor : NULL);
-                samples[(y*src.sz + z)*src.sx + x] = apply_rules(climate, bounds, rule_count, biome);
+                union { int64_t signed_values[NP_MAX]; uint64_t unsigned_values[NP_MAX]; } climate;
+                cv_sample_climate(&g->bn, sampling, (src.x+x)*step + step/2,
+                    src.y+y, (src.z+z)*step + step/2, r.scale <= 4, layer, climate.signed_values);
+                int *cell = samples + (y*src.sz + z)*src.sx + x;
+                if (layer) {
+                    *cell = (int)climate.signed_values[layer - 1];
+                } else {
+                    int biome;
+                    if (table)
+                        biome = cv_table_biome(table, climate.signed_values,
+                            r.scale > 4 && table->order != CV_BIOME_TABLE_SUBTREE_END ? &external_cursor : NULL);
+                    else if (biome_mc == MC_26_3)
+                        biome = cv_release_26_3_biome(climate.signed_values);
+                    else
+                        biome = climateToBiome(biome_mc, climate.unsigned_values,
+                            r.scale > 4 ? &biome_tree_cursor : NULL);
+                    *cell = apply_rules(climate.signed_values, bounds, rule_count, biome);
+                }
             }
         }
     }
@@ -293,7 +314,7 @@ static int configure_noise(Generator *g, const int *channels, const int *first_o
     return CV_OK;
 }
 
-int cv_configured_values(int mc, uint64_t seed, int large, int layer, int scale,
+int cv_configured_values_ex(int mc, int sampling, int biome_mc, uint64_t seed, int large, int layer, int scale,
     int cell_x, int cell_z, int block_y, int width, int height,
     const int *channels, const int *first_octaves, const int *lengths,
     const double *amplitudes, const uint64_t *salts, int noise_count,
@@ -304,9 +325,11 @@ int cv_configured_values(int mc, uint64_t seed, int large, int layer, int scale,
     int status = map_status(mc, DIM_OVERWORLD, large, scale, cell_x, cell_z, block_y, width, height);
     if (status != CV_OK)
         return status;
-    if (!cv_supports_climate(mc, DIM_OVERWORLD))
+    if (!cv_supports_climate(mc, DIM_OVERWORLD) ||
+        (biome_mc && !cv_supports_climate(biome_mc, DIM_OVERWORLD)))
         return CV_UNSUPPORTED;
-    if (!values || width*height > capacity || rule_count < 0 || rule_count > 256 ||
+    if (sampling < CV_CLIMATE_AUTO || sampling > CV_CLIMATE_26_3 ||
+        !values || width*height > capacity || rule_count < 0 || rule_count > 256 ||
         (rule_count && !bounds) || layer < 0 || layer > NP_MAX ||
         noise_count < 0 || noise_count > NP_MAX ||
         (noise_count && (!channels || !first_octaves || !lengths || !amplitudes || !salts)))
@@ -317,8 +340,10 @@ int cv_configured_values(int mc, uint64_t seed, int large, int layer, int scale,
     }
     CvBiomeTable table = {order, steps, step_count, params, param_count, nodes, node_count};
     int has_table = order || step_count || param_count || node_count;
-    if (has_table && !cv_table_valid(&table))
+    if (has_table && (biome_mc || !cv_table_valid(&table)))
         return CV_INVALID;
+    if (sampling == CV_CLIMATE_AUTO)
+        sampling = mc >= MC_26_3 ? CV_CLIMATE_26_3 : CV_CLIMATE_1_18;
 
     Generator g;
     setupGenerator(&g, mc, large);
@@ -332,20 +357,25 @@ int cv_configured_values(int mc, uint64_t seed, int large, int layer, int scale,
     }
     if (status == CV_OK) {
         Range r = {scale, cell_x, cell_z, width, height, scale == 1 ? block_y : floordiv(block_y, 4), 1};
-        if (layer == 0 && (has_table || rule_count)) {
-            status = generate_custom_biomes(&g, r, has_table ? &table : NULL, bounds, rule_count, values);
-        } else {
-            g.bn.nptype = layer - 1;
-            int *cache;
-            status = generate_cells(&g, r, &cache);
-            if (status == CV_OK) {
-                memcpy(values, cache, (size_t)width * height * sizeof(*values));
-                free(cache);
-            }
-        }
+        status = generate_profile(&g, r, sampling, biome_mc ? biome_mc : mc, layer,
+            has_table ? &table : NULL, bounds, rule_count, values);
     }
     free(storage);
     return status;
+}
+
+int cv_configured_values(int mc, uint64_t seed, int large, int layer, int scale,
+    int cell_x, int cell_z, int block_y, int width, int height,
+    const int *channels, const int *first_octaves, const int *lengths,
+    const double *amplitudes, const uint64_t *salts, int noise_count,
+    const int *bounds, int rule_count, int *values, int capacity,
+    int order, const int *steps, int step_count, const int *params, int param_count,
+    const uint64_t *nodes, int node_count)
+{
+    return cv_configured_values_ex(mc, CV_CLIMATE_AUTO, 0, seed, large, layer, scale,
+        cell_x, cell_z, block_y, width, height, channels, first_octaves, lengths, amplitudes,
+        salts, noise_count, bounds, rule_count, values, capacity, order, steps, step_count,
+        params, param_count, nodes, node_count);
 }
 
 int cv_biomes_with_rules(int mc, uint64_t seed, int large, int scale, int cell_x,

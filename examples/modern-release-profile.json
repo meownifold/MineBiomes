@@ -1,0 +1,9 @@
+{
+  "schemaVersion": 1,
+  "id": "26.3-release-example",
+  "displayName": "26.3 Release Overworld",
+  "generatorVersion": "26.2",
+  "dimensions": ["overworld"],
+  "climateSampling": "26.3",
+  "biomeTableVersion": "26.3"
+}

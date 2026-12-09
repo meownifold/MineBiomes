@@ -11,7 +11,7 @@ if(NOT EXISTS "${CUBIOMES_DIR}/generator.c")
 endif()
 
 add_library(CubiomesProfile SHARED
-    native/cubiomes_profile.c native/biome_table.c
+    native/cubiomes_profile.c native/biome_table.c native/climate_sampler.c
     ${CUBIOMES_DIR}/noise.c ${CUBIOMES_DIR}/biomes.c ${CUBIOMES_DIR}/layers.c
     ${CUBIOMES_DIR}/biomenoise.c ${CUBIOMES_DIR}/generator.c ${CUBIOMES_DIR}/finders.c
     ${CUBIOMES_DIR}/terrainnoise.c ${CUBIOMES_DIR}/carver.c ${CUBIOMES_DIR}/util.c
@@ -22,6 +22,7 @@ target_include_directories(CubiomesProfile PUBLIC "$<BUILD_INTERFACE:${CMAKE_CUR
 target_compile_features(CubiomesProfile PRIVATE c_std_11)
 target_compile_definitions(CubiomesProfile PRIVATE CV_BUILD_DLL)
 target_compile_options(CubiomesProfile PRIVATE -fwrapv)
+set_source_files_properties(native/climate_sampler.c PROPERTIES COMPILE_OPTIONS -ffp-contract=off)
 target_link_libraries(CubiomesProfile PRIVATE m)
 set_target_properties(CubiomesProfile PROPERTIES C_VISIBILITY_PRESET hidden)
 if(MINGW)

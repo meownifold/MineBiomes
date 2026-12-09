@@ -2,7 +2,7 @@
 
 Source and license details are in [NOTICE.md](NOTICE.md).
 
-This CPU library samples Minecraft Java Edition biomes using a built-in cubiomes generator and a JSON version profile. Profiles can select an existing generator, override modern Overworld noise parameters, load an external climate-to-biome tree, and apply ordered biome rules. See the [profile format and examples](PROFILES.md).
+This CPU library samples Minecraft Java Edition biomes using a built-in cubiomes generator and a JSON version profile. All built-in Overworld versions from 1.18 use the same profile sampling pipeline. Profiles can choose the sampling rules and classifier independently, override noise parameters, load an external climate-to-biome tree, and apply ordered biome rules. The built-in 26.3 profile uses the release's FP32 sampling rules and biome tree. See the [profile format and examples](PROFILES.md).
 
 The native C interface is declared in [cubiomes_profile.h](native/cubiomes_profile.h). Applications using .NET 8 can reference [Cubiomes.Profile.csproj](managed/Cubiomes.Profile.csproj) for JSON loading, validation and sampling. The library runs independently of both Viewer frontends.
 

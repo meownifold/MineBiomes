@@ -5,9 +5,12 @@ string[] engines = ["Beta 1.7", "Beta 1.8", "1.0", "1.17", "1.18", "26.2", "26.3
 string examples = Path.Combine(AppContext.BaseDirectory, "examples");
 var catalog = ProfileCatalog.Load(engines, examples);
 Check(catalog.Diagnostics.Count == 0, string.Join(Environment.NewLine, catalog.Diagnostics));
-Check(catalog.Profiles.Count == engines.Length + 4, "Discover four profiles, excluding nested table files.");
+Check(catalog.Profiles.Count == engines.Length + 5, "Discover five profiles, excluding nested table files.");
 Check(catalog.Profiles[^1].Dimensions.SequenceEqual([0, -1]), "Beta dimensions");
-Check(catalog.Profiles[4].Id == "26.3", "Built-in version ordering");
+Check(catalog.Profiles[5].Id == "26.3", "Built-in version ordering");
+var release = catalog.Profiles.Single(p => p.Id == "26.3-release-example");
+Check(release.GeneratorVersion == "26.2" && release.Sampling == ClimateSampling.Vanilla26_3
+    && release.BiomeTableVersion == "26.3", "Climate and classifier are selected independently");
 var alias = catalog.Profiles.Single(p => p.Id == "compatible-release-example");
 Check(alias.IsCustom && alias.DefaultY == 64 && alias.DefaultScale == 4 && !alias.EnableStructures, "Alias defaults");
 var biome = catalog.Profiles.Single(p => p.Id == "climate-rules-example").BiomeOverrides.Single();
@@ -55,6 +58,9 @@ try
     Reject(doc => doc["generatorVersion"] = "1.17", "Legacy generator");
     Reject(doc => doc["noiseParameters"]!.AsArray().Add(prototype.DeepClone()), "Duplicate channel");
     Reject(doc => doc["schemaVersion"] = 9, "Unknown schema");
+    Reject(doc => doc["climateSampling"] = "fp64", "Unknown sampling mode");
+    Reject(doc => doc["biomeTableVersion"] = "1.17", "Legacy classifier");
+    Reject(doc => { doc["biomeTableVersion"] = "26.3"; doc["biomeTable"] = "other.json"; }, "Two classifiers");
 
     string tables = Directory.CreateDirectory(Path.Combine(scratch.FullName, "tables")).FullName;
     string data = Path.Combine(tables, "custom.json");
@@ -77,6 +83,15 @@ try
     }
     foreach (string badReference in new[] { "tables/missing.json", "../surprise.json", "" })
         Reject(doc => doc["biomeTable"] = badReference, "Invalid external table reference");
+    File.WriteAllText(path, withTable.ToJsonString());
+    const string subtree = """
+        {"layout":"subtree-end","parameters":[[0,0]],
+         "nodes":["0003000000000000","FF01000000000000","FF02000000000000"]}
+        """;
+    File.WriteAllText(data, subtree);
+    Check(ProfileCatalog.LoadFile(engines, path).Profiles[0].BiomeTable!.Nodes.Length == 3, "Subtree-end table");
+    File.WriteAllText(data, subtree.Replace("000300", "000200"));
+    Check(ProfileCatalog.LoadFile(engines, path).Diagnostics.Count == 1, "Unreachable subtree node");
 
     File.Copy(Path.Combine(examples, "compatible-version.json"), Path.Combine(scratch.FullName, "good.json"));
     File.WriteAllText(path, "{");

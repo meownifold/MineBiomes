@@ -1,6 +1,7 @@
 #include "cubiomes_profile.h"
 #include "tables/btree262.h"
 #include "tables/btree263.h"
+#include "biome_table_26_3.h"
 #include <limits.h>
 #include <math.h>
 #include <stdio.h>
@@ -33,7 +34,10 @@ static int check_external_table(void)
             int z = (int)((seed >> 16) % 80000)-40000;
             int y = (int)(seed % 384)-64;
             int scale = scales[s], large = i % 2;
-            CHECK(cv_biomes(mc263, seed, 0, large, scale, x, z, y, width, height, expected, pixels) == 0);
+            /* An explicit sampler and external table are independent of the generator version. */
+            CHECK(cv_configured_values_ex(mc263, CV_CLIMATE_1_18, 0, seed, large, 0, scale,
+                x, z, y, width, height, NULL, NULL, NULL, NULL, NULL, 0, NULL, 0,
+                expected, pixels, TABLE(btree263)) == 0);
             CHECK(cv_configured_values(mc262, seed, large, 0, scale, x, z, y, width, height,
                 NULL, NULL, NULL, NULL, NULL, 0, NULL, 0, actual, pixels, TABLE(btree263)) == 0);
             CHECK(memcmp(actual, expected, sizeof(actual)) == 0);
@@ -168,6 +172,46 @@ static int check_profile_rules(void)
     return 0;
 }
 
+static int check_release_sampler(void)
+{
+    const int mc262 = cv_version_id("26.2"), mc263 = cv_version_id("26.3");
+    /* A classified point from Mojang's release servers where the FP32 sampler
+     * changes one quantized climate unit and crosses a biome boundary. */
+    const int clima262[] = {-495, -1341, 5597, -1059, -19063, -501};
+    const int clima263[] = {-495, -1341, 5597, -1059, -19063, -500};
+    int actual;
+    for (int i = 0; i < 6; ++i) {
+        CHECK(cv_climate_at(mc262, 0, 0, i + 1, -91553, 306, -77343, &actual) == 0);
+        CHECK(actual == clima262[i]);
+        CHECK(cv_climate_at(mc263, 0, 0, i + 1, -91553, 306, -77343, &actual) == 0);
+        CHECK(actual == clima263[i]);
+    }
+    CHECK(cv_biome_at(mc262, 0, 0, 0, -91553, 306, -77343) == 1);
+    CHECK(cv_biome_at(mc263, 0, 0, 0, -91553, 306, -77343) == 7);
+    CHECK(cv_configured_values_ex(mc262, CV_CLIMATE_26_3, mc263, 0, 0, 0, 1,
+        -91553, -77343, 306, 1, 1, NULL, NULL, NULL, NULL, NULL, 0, NULL, 0, &actual, 1, NO_TABLE) == 0);
+    CHECK(actual == 7);
+    CHECK(cv_configured_values_ex(mc263, CV_CLIMATE_1_18, mc263, 0, 0, 0, 1,
+        -91553, -77343, 306, 1, 1, NULL, NULL, NULL, NULL, NULL, 0, NULL, 0, &actual, 1, NO_TABLE) == 0);
+    CHECK(actual == 1);
+    /* The old 26.3 snapshot classifier returns jagged_peaks here. */
+    CHECK(cv_biome_at(mc263, 0, 0, 0, -30304, 156, 6638) == 1);
+    CHECK(cv_configured_values_ex(mc262, CV_CLIMATE_26_3, 0, 0, 0, 0, 1,
+        -30304, 6638, 156, 1, 1, NULL, NULL, NULL, NULL, NULL, 0, NULL, 0, &actual, 1,
+        CV_BIOME_TABLE_SUBTREE_END, NULL, 0, release263_parameters, LENGTH(release263_parameters)/2,
+        release263_nodes, LENGTH(release263_nodes)) == 0);
+    CHECK(actual == 1);
+    const int ranges[] = {0, 0};
+    uint64_t bad_tree[] = {2ULL << 48, 0xff02000000000000ULL, 0xff03000000000000ULL};
+    CHECK(cv_configured_values(mc262, 0, 0, 0, 4, 0, 0, 64, 1, 1,
+        NULL, NULL, NULL, NULL, NULL, 0, NULL, 0, &actual, 1,
+        CV_BIOME_TABLE_SUBTREE_END, NULL, 0, ranges, 1, bad_tree, LENGTH(bad_tree)) == CV_INVALID);
+    /* Voronoi can select y=-68 for a y=-64 block. The vanilla gradient clamps it. */
+    CHECK(cv_climate_at(mc262, (uint64_t)-3829811542736183482LL, 0, 5, -16692, -64, 32864, &actual) == 0);
+    CHECK(actual == 7740);
+    return 0;
+}
+
 int main(void)
 {
     int latest = cv_version_id("26.3"), old = cv_version_id("1.16.5");
@@ -212,5 +256,13 @@ int main(void)
     CHECK(check_profile_rules() == 0);
     CHECK(check_noise_parameters() == 0);
     CHECK(check_external_table() == 0);
+    CHECK(check_release_sampler() == 0);
+    for (int mc = cv_version_id("1.18"); mc <= latest; ++mc) {
+        int native, configured;
+        CHECK(cv_biomes(mc, 0, 0, 0, 4, 0, 0, 64, 1, 1, &native, 1) == 0);
+        CHECK(cv_configured_values_ex(mc, CV_CLIMATE_AUTO, mc, 0, 0, 0, 4,
+            0, 0, 64, 1, 1, NULL, NULL, NULL, NULL, NULL, 0, NULL, 0, &configured, 1, NO_TABLE) == 0);
+        CHECK(native == configured);
+    }
     return 0;
 }

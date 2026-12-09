@@ -1,6 +1,6 @@
 # 为新 Minecraft 版本创建配置
 
-确认新版本沿用某个内置版本的生成算法后，复制 [compatible-version.json](examples/compatible-version.json)。修改 `id` 和 `displayName`，把 `generatorVersion` 填为已验证兼容的内置版本名称。例如，`"26.2"` 让查看器通过随包 cubiomes 的 26.2 生成器采样地图。版本对主世界气候噪声和群系分配的调整，可以用 `noiseParameters`、`biomeTable` 和 `biomeOverrides` 描述。
+确认新版本沿用某个内置版本的生成算法后，复制 [compatible-version.json](examples/compatible-version.json)。修改 `id` 和 `displayName`，把 `generatorVersion` 填为已验证兼容的内置版本名称。内置 1.18 及更新版本的主世界使用共用的气候采样和群系分类入口。配置文件可以分别选用采样规则和群系表，也可以覆盖噪声参数。
 
 将 JSON 保存到 `%LOCALAPPDATA%\CubiomesViewer\Profiles\` 并在 WinUI 查看器中重载配置。也可以直接在查看器里打开一个 JSON 文件。每个文件定义一个版本。目录加载按文件名顺序处理，遇到错误会显示文件名和原因，其余有效配置仍可选。
 
@@ -15,11 +15,17 @@
 | `defaultScale` | 每像素方块数，可以是 `1`、`4`、`16`、`64` 或 `256`，默认 `4`。 |
 | `largeBiomes` | 默认 `false`，设为 `true` 时启用原生生成器的大型生物群系选项。 |
 | `enableStructures` | 自定义版本默认 `false`。确认结构放置及其地形、生物群系条件也沿用基础版本后，可以设为 `true`。 |
+| `climateSampling` | 可选。默认 `"auto"`，随 `generatorVersion` 选择。显式指定 `"1.18"` 使用 1.18 至 26.2 的混合精度规则，`"26.3"` 使用 26.3 的单精度噪声累加和密度计算规则。 |
 | `noiseParameters` | 可选，覆盖现代主世界各气候噪声源的资源名、起始八度及振幅。 |
+| `biomeTableVersion` | 可选，用指定的内置现代版本分配群系。省略时使用 `generatorVersion` 的表。与 `biomeTable` 互斥。 |
 | `biomeTable` | 可选，相对配置目录的 JSON 路径，引用现代主世界的完整六维最近邻群系表。 |
 | `biomeOverrides` | 可选，最多 256 条现代主世界生物群系规则，见下文。 |
 
-## 用 26.2 噪声生成此仓库的 26.3 主世界群系图
+## 为 26.3 正式版分别选择采样规则和群系表
+
+[modern-release-profile.json](examples/modern-release-profile.json) 使用 26.2 的噪声资源和八度参数，明确选择 `"climateSampling": "26.3"` 与 `"biomeTableVersion": "26.3"`。内置 26.3 默认使用同一套采样规则和正式版群系表。显式采样规则、内置表选择和外部表配置均要求包含主世界，并关闭结构查询。1:1 和 1:4 气候图层采用与群系查询相同的坐标规则。更粗的地图比例保留不做水平偏移的预览采样。
+
+## 加载外部群系表
 
 在查看器中打开 [map-26.3-from-26.2.json](examples/map-26.3-from-26.2.json)。这个配置组合了 26.2 生成器和仓库 `btree263.h` 中标注为 26.3-1 快照的完整最近邻决策树。移动配置时请一起复制 [tables/btree263.json](examples/tables/btree263.json)，保留 `tables` 子目录。表文件所在的子目录也可容纳其他版本，不会被列作可选版本。
 
@@ -32,6 +38,8 @@ python tools/export_biome_table.py cubiomes/tables/btree263.h examples/tables/bt
 ```
 
 表的 `order` 是分支数（2 至 16），`steps` 是 cubiomes 各层的步长并以 0 结尾。`parameters` 包含至多 256 对闭区间端点，按气候数值的 10000 倍记录为整数。`nodes` 使用 cubiomes 紧凑前序布局，每项是 16 位十六进制字符串。最低六个字节依次引用六个轴的参数区间；最高两个字节记录首子节点索引，或以 `FF` 和群系 ID 编码叶节点。可选的 `biomes` 数组中，每项包含 `id`、`name` 和 `color`。省略的 ID 使用基础引擎的命名及配色。
+
+26.3 的正式版群系树使用可变分支数。外部表可以指定 `"layout": "subtree-end"` 并省略 `order` 和 `steps`。内部节点的最高两个字节记录子树结束位置，使用从零开始的索引，结束位置指向子树之后的第一项。叶节点编码与旧格式相同。
 
 加载时会检查步长、区间、子节点指针、边界包围关系和节点可达性。`noiseParameters` 可以调整输入此表的气候值，`biomeOverrides` 中命中的规则优先于表内结果。三者都要求主世界的 1.18 或更新生成器，并关闭结构查询。
 
@@ -55,4 +63,4 @@ python tools/export_biome_table.py cubiomes/tables/btree263.h examples/tables/bt
 
 查看器按数组顺序检查规则，所有已填写通道同时满足时即命中，采用第一条命中规则的名称和颜色。没有命中时使用基础生成器的群系结果。没有通道限制的规则会匹配所有点，适合作为列表末尾的兜底规则。规则仅用于 1.18 及以上的主世界，配置必须包含 `overworld` 并关闭 `enableStructures`。
 
-规则匹配使用群系生成器在相应高度和坐标实际采样的六维气候值。气候图层展示单个噪声源的切片，其深度视图沿用原查看器的标准高度。新版本若改变底层噪声算法，或改用现有最近邻树及区间规则都无法表达的群系分配方法，需要实现相应的原生逻辑。
+规则匹配和气候图层使用同一采样器，并采用请求的高度。新版本若改变底层噪声算法，或改用现有最近邻树及区间规则都无法表达的群系分配方法，需要实现相应的原生逻辑。

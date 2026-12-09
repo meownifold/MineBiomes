@@ -14,6 +14,7 @@ namespace Cubiomes.Profile;
 
 public sealed record BiomeOverride(string Name, int Rgb, int[] Bounds);
 public sealed record NoiseParameter(int Channel, int FirstOctave, double[] Amplitudes, ulong SaltLo, ulong SaltHi);
+public enum ClimateSampling { Auto = 0, Vanilla1_18 = 1, Vanilla26_3 = 2 }
 
 public sealed record VersionProfile(
     string Id,
@@ -30,6 +31,8 @@ public sealed record VersionProfile(
     IReadOnlyList<NoiseParameter> NoiseParameters,
     ClimateBiomeTable? BiomeTable)
 {
+    public ClimateSampling Sampling { get; init; }
+    public string? BiomeTableVersion { get; init; }
     public override string ToString() => DisplayName;
 }
 
@@ -153,7 +156,22 @@ public sealed class ProfileCatalog
             dimensions = selected.AsReadOnly();
         }
 
-        bool customClimate = file.BiomeOverrides is { Length: > 0 } || file.NoiseParameters is { Length: > 0 } || file.BiomeTable is not null;
+        ClimateSampling sampling = file.ClimateSampling switch
+        {
+            null or "auto" => ClimateSampling.Auto,
+            "1.18" => ClimateSampling.Vanilla1_18,
+            "26.3" => ClimateSampling.Vanilla26_3,
+            _ => throw new InvalidDataException("climateSampling 可选 auto、1.18 或 26.3。")
+        };
+        if (file.BiomeTableVersion is { } tableVersion)
+        {
+            if (!engines.TryGetValue(tableVersion, out var classifier) || !classifier.SupportsClimate)
+                throw new InvalidDataException("biomeTableVersion 必须是内置的 1.18 或更新版本。");
+            if (file.BiomeTable is not null)
+                throw new InvalidDataException("biomeTableVersion 和 biomeTable 只能指定一个。");
+        }
+        bool customClimate = file.BiomeOverrides is { Length: > 0 } || file.NoiseParameters is { Length: > 0 }
+            || file.BiomeTable is not null || file.BiomeTableVersion is not null || sampling != ClimateSampling.Auto;
         if (customClimate && (!engine.SupportsClimate || !dimensions.Contains(0) || file.EnableStructures))
             throw new InvalidDataException("自定义气候噪声和群系规则或表需要包含主世界的 1.18 或更新生成器，并且 enableStructures 必须为 false。");
 
@@ -162,6 +180,7 @@ public sealed class ProfileCatalog
             Id = file.Id, DisplayName = file.DisplayName.Trim(), Dimensions = dimensions,
             DefaultY = file.DefaultY, DefaultScale = file.DefaultScale, LargeBiomes = file.LargeBiomes,
             EnableStructures = file.EnableStructures, IsCustom = true,
+            Sampling = sampling, BiomeTableVersion = file.BiomeTableVersion,
             BiomeOverrides = ResolveRules(file), NoiseParameters = ResolveNoise(file),
             BiomeTable = file.BiomeTable is null ? null : ClimateBiomeTable.Load(path, file.BiomeTable)
         };
@@ -274,6 +293,8 @@ internal sealed class ProfileFile
     public OverrideFile[]? BiomeOverrides { get; set; }
     public NoiseFile[]? NoiseParameters { get; set; }
     public string? BiomeTable { get; set; }
+    public string? ClimateSampling { get; set; }
+    public string? BiomeTableVersion { get; set; }
 }
 
 [JsonUnmappedMemberHandling(JsonUnmappedMemberHandling.Disallow)]

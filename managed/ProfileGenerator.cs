@@ -7,6 +7,9 @@ public sealed record ProfileRegion(string Generator, long Seed, int Dimension,
     IReadOnlyList<BiomeOverride>? BiomeOverrides = null,
     IReadOnlyList<NoiseParameter>? NoiseParameters = null, ClimateBiomeTable? BiomeTable = null)
 {
+    public ClimateSampling Sampling { get; init; }
+    public string? BiomeTableVersion { get; init; }
+
     public static ProfileRegion FromProfile(VersionProfile profile, long seed, int dimension,
         int x, int z, int width = 1, int height = 1, int? blockY = null, int? scale = null)
     {
@@ -14,7 +17,8 @@ public sealed record ProfileRegion(string Generator, long Seed, int Dimension,
             throw new ArgumentOutOfRangeException(nameof(dimension), "Dimension is disabled in this profile.");
         return new(profile.GeneratorVersion, seed, dimension, x, z, blockY ?? profile.DefaultY,
             scale ?? profile.DefaultScale, width, height, profile.LargeBiomes,
-            profile.BiomeOverrides, profile.NoiseParameters, profile.BiomeTable);
+            profile.BiomeOverrides, profile.NoiseParameters, profile.BiomeTable)
+            { Sampling = profile.Sampling, BiomeTableVersion = profile.BiomeTableVersion };
     }
 
     internal int Engine => ProfileGenerator.EngineId(Generator);
@@ -22,6 +26,11 @@ public sealed record ProfileRegion(string Generator, long Seed, int Dimension,
     internal bool HasRules => Dimension == 0 && BiomeOverrides is { Count: > 0 };
     internal bool HasNoise => Dimension == 0 && NoiseParameters is { Count: > 0 };
     internal bool HasTable => Dimension == 0 && BiomeTable != null;
+    internal bool HasSampling => Dimension == 0 && Sampling != ClimateSampling.Auto;
+    internal int BiomeEngine => Dimension == 0 && BiomeTableVersion is { } version
+        ? ProfileGenerator.EngineId(version) : Engine;
+    internal bool HasCustomBiomes => HasRules || HasNoise || HasTable || HasSampling
+        || (Dimension == 0 && BiomeTableVersion is not null);
 }
 
 public static class ProfileGenerator
@@ -31,11 +40,11 @@ public static class ProfileGenerator
     [DllImport(Dll, CallingConvention = Abi)] private static extern int cv_version_count();
     [DllImport(Dll, CallingConvention = Abi)] private static extern IntPtr cv_version_name(int version);
     [DllImport(Dll, CallingConvention = Abi)] private static extern int cv_biomes(int version, long seed, int dim, int large, int scale, int cellX, int cellZ, int y, int width, int height, [Out] int[] ids, int count);
-    [DllImport(Dll, CallingConvention = Abi)] private static extern int cv_biomes_with_rules(int version, long seed, int large, int scale, int cellX, int cellZ, int y, int width, int height, int[] bounds, int ruleCount, [Out] int[] ids, int count);
     [DllImport(Dll, CallingConvention = Abi)] private static extern int cv_biome_at(int version, long seed, int dim, int large, int x, int y, int z);
     [DllImport(Dll, CallingConvention = Abi)] private static extern IntPtr cv_biome_name(int version, int id);
     [DllImport(Dll, CallingConvention = Abi)] private static extern int cv_biome_available(int version, int dim, int id);
-    [DllImport(Dll, CallingConvention = Abi)] private static extern int cv_configured_values(int version, long seed, int large, int layer, int scale, int cellX, int cellZ, int y, int width, int height,
+    [DllImport(Dll, CallingConvention = Abi)] private static extern int cv_configured_values_ex(int version, ClimateSampling sampling, int biomeVersion,
+        long seed, int large, int layer, int scale, int cellX, int cellZ, int y, int width, int height,
         int[] channels, int[] firstOctaves, int[] lengths, double[] amplitudes, ulong[] salts, int noiseCount,
         int[] bounds, int ruleCount, [Out] int[] values, int capacity,
         int order, int[] steps, int stepCount, int[] parameters, int paramCount, ulong[] nodes, int nodeCount);
@@ -57,20 +66,11 @@ public static class ProfileGenerator
 
     public static int[] Biomes(ProfileRegion r)
     {
-        if (r.HasNoise || r.HasTable) return ConfiguredValues(r, 0);
+        if (r.HasCustomBiomes) return ConfiguredValues(r, 0);
         var ids = new int[PixelCount(r)];
         int x = Cell(r.X, r.Scale), z = Cell(r.Z, r.Scale);
-        if (r.HasRules)
-        {
-            var rules = r.BiomeOverrides!;
-            Check(cv_biomes_with_rules(r.Engine, r.Seed, r.LargeFlag, r.Scale, x, z, r.Y,
-                r.Width, r.Height, rules.SelectMany(rule => rule.Bounds).ToArray(), rules.Count, ids, ids.Length));
-        }
-        else
-        {
-            Check(cv_biomes(r.Engine, r.Seed, r.Dimension, r.LargeFlag, r.Scale, x, z, r.Y,
-                r.Width, r.Height, ids, ids.Length));
-        }
+        Check(cv_biomes(r.Engine, r.Seed, r.Dimension, r.LargeFlag, r.Scale, x, z, r.Y,
+            r.Width, r.Height, ids, ids.Length));
         return ids;
     }
 
@@ -89,7 +89,8 @@ public static class ProfileGenerator
         }
         var rules = r.BiomeOverrides ?? Array.Empty<BiomeOverride>();
         var table = layer == 0 ? r.BiomeTable : null;
-        Check(cv_configured_values(r.Engine, r.Seed, r.LargeFlag, layer, r.Scale, Cell(r.X, r.Scale), Cell(r.Z, r.Scale),
+        int classifier = layer == 0 && r.BiomeTableVersion is not null ? r.BiomeEngine : 0;
+        Check(cv_configured_values_ex(r.Engine, r.Sampling, classifier, r.Seed, r.LargeFlag, layer, r.Scale, Cell(r.X, r.Scale), Cell(r.Z, r.Scale),
             r.Y, r.Width, r.Height, noise.Select(p => p.Channel).ToArray(), noise.Select(p => p.FirstOctave).ToArray(),
             noise.Select(p => p.Amplitudes.Length).ToArray(), amplitudes, salts, noise.Count,
             rules.SelectMany(rule => rule.Bounds).ToArray(), rules.Count, values, values.Length,
@@ -101,7 +102,7 @@ public static class ProfileGenerator
 
     public static int BiomeAt(ProfileRegion r, int x, int z)
     {
-        if (r.HasRules || r.HasNoise || r.HasTable)
+        if (r.HasCustomBiomes)
             return Biomes(r with { X = x, Z = z, Width = 1, Height = 1, Scale = 1 })[0];
         int id = cv_biome_at(r.Engine, r.Seed, r.Dimension, r.LargeFlag, x, r.Y, z);
         Check(id);
@@ -112,19 +113,19 @@ public static class ProfileGenerator
     {
         if (id >= 256) return r.BiomeOverrides![id - 256].Name;
         if (r.HasTable && r.BiomeTable!.Biomes.TryGetValue(id, out var info)) return info.Name;
-        return Marshal.PtrToStringUTF8(cv_biome_name(r.Engine, id)) ?? $"Biome {id}";
+        return Marshal.PtrToStringUTF8(cv_biome_name(r.BiomeEngine, id)) ?? $"Biome {id}";
     }
 
     public static bool HasBiome(ProfileRegion r, int id) => id >= 256
         ? r.HasRules && id - 256 < r.BiomeOverrides!.Count
         : r.HasTable ? r.BiomeTable!.Nodes.Any(node => node >> 48 == (ulong)(0xff00 | id))
-        : cv_biome_available(r.Engine, r.Dimension, id) != 0;
+        : cv_biome_available(r.BiomeEngine, r.Dimension, id) != 0;
 
     public static int[] ClimateValues(ProfileRegion region, int layer)
     {
         if (layer is < 1 or > 6 || region.Dimension != 0)
             throw new ArgumentOutOfRangeException(nameof(layer), "Climate layers 1 through 6 require the Overworld.");
-        if (region.HasNoise) return ConfiguredValues(region, layer);
+        if (region.HasNoise || region.HasSampling) return ConfiguredValues(region, layer);
         var values = new int[PixelCount(region)];
         Check(cv_climate_values(region.Engine, region.Seed, region.LargeFlag, layer, region.Scale,
             Cell(region.X, region.Scale), Cell(region.Z, region.Scale), region.Y, region.Width, region.Height,

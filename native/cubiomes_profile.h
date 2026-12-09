@@ -23,6 +23,14 @@ enum CvStatus {
 
 typedef struct { int x, z; } CvPos;
 
+enum CvClimateSampling {
+    CV_CLIMATE_AUTO = 0,
+    CV_CLIMATE_1_18 = 1,
+    CV_CLIMATE_26_3 = 2
+};
+
+#define CV_BIOME_TABLE_SUBTREE_END (-1)
+
 /* Version IDs are local to the compiled cubiomes revision. Persist names only.
  * All returned strings are static UTF-8 and remain owned by the DLL. */
 CV_API int cv_version_count(void);
@@ -53,11 +61,24 @@ CV_API int cv_biomes_with_rules(int mc, uint64_t seed, int large, int scale,
  * 5 weirdness), a first octave, a length, 16 amplitude slots and two salts.
  * Salts are the two big-endian words of the noise resource name's MD5.
  * Layer 0 yields biome IDs; layers 1..6 yield climate in units of 1/10000.
- * Optional biome tables use cubiomes' packed six-axis preorder layout.
+ * Optional biome tables use cubiomes' packed six-axis preorder layout, or
+ * CV_BIOME_TABLE_SUBTREE_END with no steps and exclusive subtree ends in
+ * the high 16 bits of internal nodes.
  * param_count counts pairs (params has 2*param_count entries). Set order
  * and all table counts to zero to retain the selected generator's table. */
 CV_API int cv_configured_values(int mc, uint64_t seed, int large, int layer, int scale,
     int cell_x, int cell_z, int block_y, int width, int height,
+    const int *channels, const int *first_octaves, const int *lengths,
+    const double *amplitudes, const uint64_t *salts, int noise_count,
+    const int *bounds, int rule_count, int *values, int capacity,
+    int order, const int *steps, int step_count, const int *params, int param_count,
+    const uint64_t *nodes, int node_count);
+/* sampling=CV_CLIMATE_AUTO selects the generator's vanilla sampler.
+ * biome_mc=0 selects the generator's classifier. A named built-in and an
+ * external table are mutually exclusive. All other arguments match
+ * cv_configured_values. */
+CV_API int cv_configured_values_ex(int mc, int sampling, int biome_mc, uint64_t seed,
+    int large, int layer, int scale, int cell_x, int cell_z, int block_y, int width, int height,
     const int *channels, const int *first_octaves, const int *lengths,
     const double *amplitudes, const uint64_t *salts, int noise_count,
     const int *bounds, int rule_count, int *values, int capacity,

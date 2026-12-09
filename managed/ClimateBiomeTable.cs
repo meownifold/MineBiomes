@@ -13,6 +13,8 @@ public sealed record TableBiome(string Name, int Rgb);
 public sealed record ClimateBiomeTable(
     int Order, int[] Steps, int[] Parameters, ulong[] Nodes, IReadOnlyDictionary<int, TableBiome> Biomes)
 {
+    private const int SubtreeEndOrder = -1;
+
     internal static ClimateBiomeTable Load(string profilePath, string reference)
     {
         string[] parts = reference.Split('/', '\\');
@@ -35,11 +37,28 @@ public sealed record ClimateBiomeTable(
 
     private static ClimateBiomeTable Decode(BiomeTableFile file)
     {
-        if (file.Order is < 2 or > 16 || file.Steps is not { Length: >= 1 and <= 16 } steps || steps[^1] != 0)
-            throw new InvalidDataException("order 须为 2 到 16，steps 须有 1 到 16 项并以 0 结尾。");
-        for (int i = steps.Length - 2; i >= 0; i--)
-            if (steps[i] != (long)steps[i+1] * file.Order + 1)
-                throw new InvalidDataException($"steps[{i}] 与分支数量及下层步长不一致。");
+        int order;
+        int[] steps;
+        if (file.Layout == "subtree-end")
+        {
+            if (file.Order is not null || file.Steps is not null)
+                throw new InvalidDataException("subtree-end 布局使用子树结束位置，请省略 order 和 steps。");
+            order = SubtreeEndOrder;
+            steps = [];
+        }
+        else
+        {
+            if (file.Layout is not null)
+                throw new InvalidDataException($"未知的群系表布局：“{file.Layout}”。");
+            if (file.Order is not (>= 2 and <= 16) ||
+                file.Steps is not { Length: >= 1 and <= 16 } oldSteps || oldSteps[^1] != 0)
+                throw new InvalidDataException("order 须为 2 到 16，steps 须有 1 到 16 项并以 0 结尾。");
+            order = file.Order.Value;
+            steps = oldSteps;
+            for (int i = steps.Length - 2; i >= 0; i--)
+                if (steps[i] != (long)steps[i+1] * order + 1)
+                    throw new InvalidDataException($"steps[{i}] 与分支数量及下层步长不一致。");
+        }
 
         if (file.Parameters is not { Length: >= 1 and <= 256 } pairs)
             throw new InvalidDataException("parameters 需有 1 到 256 个整数区间。");
@@ -75,7 +94,7 @@ public sealed record ClimateBiomeTable(
                 throw new InvalidDataException($"biomes 中的 id {biome.Id} 重复。");
         }
 
-        var table = new ClimateBiomeTable(file.Order, steps, parameters, nodes, biomes);
+        var table = new ClimateBiomeTable(order, steps, parameters, nodes, biomes);
         table.ValidateTopology();
         return table;
     }
@@ -85,14 +104,14 @@ public sealed record ClimateBiomeTable(
     private void ValidateTopology()
     {
         var visited = new bool[Nodes.Length];
-        Visit(0, 0, -1);
+        Visit(0, 0, -1, Nodes.Length);
         if (visited.Contains(false))
             throw new InvalidDataException("树包含从根节点不可达的节点。");
 
-        void Visit(int index, int depth, int parent)
+        int Visit(int index, int depth, int parent, int limit)
         {
-            if (visited[index])
-                throw new InvalidDataException($"nodes[{index}] 被重复引用。");
+            if (visited[index] || depth >= 16)
+                throw new InvalidDataException($"nodes[{index}] 被重复引用或深度超过 16 层。");
             visited[index] = true;
             ulong node = Nodes[index];
             // The root is a sentinel. Every other internal node provides a bounding box for pruning.
@@ -107,11 +126,20 @@ public sealed record ClimateBiomeTable(
                 }
             }
             bool leaf = (node >> 56) == 0xff;
+            if (Order == SubtreeEndOrder)
+            {
+                int end = leaf ? index + 1 : (int)(node >> 48);
+                if (end > limit || (!leaf && end <= index + 1))
+                    throw new InvalidDataException($"nodes[{index}] 的子树结束位置无效。");
+                for (int child = index + 1; child < end;)
+                    child = Visit(child, depth + 1, index, end);
+                return end;
+            }
             if (Steps[depth] == 0)
             {
                 if (!leaf)
                     throw new InvalidDataException($"nodes[{index}] 位于叶级，但未编码生物群系。");
-                return;
+                return index + 1;
             }
             // cubiomes omits unneeded levels at the end of a partial tree.
             while (Steps[depth] != 0 && (long)index + Steps[depth] >= Nodes.Length)
@@ -120,7 +148,8 @@ public sealed record ClimateBiomeTable(
             if (leaf || step == 0 || (int)(node >> 48) != index + 1)
                 throw new InvalidDataException($"nodes[{index}] 的子节点指针或层级无效。");
             for (int child = index + 1, n = 0; n < Order && child < Nodes.Length; n++, child += step)
-                Visit(child, depth + 1, index);
+                Visit(child, depth + 1, index, Nodes.Length);
+            return index + 1;
         }
     }
 }
@@ -128,8 +157,9 @@ public sealed record ClimateBiomeTable(
 [JsonUnmappedMemberHandling(JsonUnmappedMemberHandling.Disallow)]
 internal sealed class BiomeTableFile
 {
-    public required int Order { get; init; }
-    public required int[] Steps { get; init; }
+    public string? Layout { get; init; }
+    public int? Order { get; init; }
+    public int[]? Steps { get; init; }
     public required int[][] Parameters { get; init; }
     public required string[] Nodes { get; init; }
     public TableBiomeFile[]? Biomes { get; set; }
