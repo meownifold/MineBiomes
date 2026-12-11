@@ -19,7 +19,7 @@ compatibility paths. Legacy is categorical, not fake six-dimensional climate.
 
 ## Build and run
 
-Requires CMake 3.18+, Python 3.9+, and a GNU-compatible C compiler. Use
+Requires CMake 3.18+, Python 3.9+ (3.10+ for the full release replay), and a GNU-compatible C compiler. Use
 MinGW-w64 GCC for Windows x64. A plain clone or source ZIP is sufficient.
 
 ```sh

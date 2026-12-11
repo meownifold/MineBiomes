@@ -1,9 +1,33 @@
 # Verification of the layered build
 
+## Windows regression checks
+
+Run `ctest --test-dir build -C Release --output-on-failure` with tests
+enabled and Python 3.10 or newer. On Windows x64 with GCC and Ninja, all
+eight tests passed. The reported counts describe sampled locations.
+
+* After a sampling, classification or performance change, run the
+  `official_edges` test. It checks the saved [server observations](compat-evidence/edges)
+  across 69,000 quart locations, including 2,594 adjacent biome changes,
+  19,400 probes at Y = −64 blocks and 29,700 near the world border. The
+  additional 1.20.6 fixture covers 1,044 exact block decisions.
+* At release milestones run all tests, including `official_replay`. It
+  verifies coverage of 85 release IDs and 1,039,958 archived comparisons.
+  Release IDs and the broader engine aliases have different capabilities.
+* For GPU work use the companion MineBiomes-CUDA suite as well. The CUDA
+  backend handles 33 modern releases. The other 52 stay on the CPU.
+  The viewer's WinUI and Qt adapters have independent map and search tests.
+
+For a single process with a release handle, use `mb_overworld_recipe` to
+select the sampler and classifier, then `mb_validate_map` to check a map
+request. Maps take a block Y even at scale 4. All three coordinates passed
+to `mb_climate6` use the requested scale.
+
+## Original Linux baseline
+
 Base: public cubiomes-p commit `3df0e9f246bff626a0e0802383d88424f294d541`,
 with pinned Cubiomes `ff1918ebe6e843d01b1be4371876123ee02827b5`.
-Linux x86-64, GCC 14.2, .NET SDK 8.0.428. The Windows/WinUI application
-was not run.
+Linux x86-64, GCC 14.2, .NET SDK 8.0.428.
 
 ## Parity
 

@@ -92,6 +92,20 @@ public static class ProfileGenerator
         return Array.ConvertAll(seeds, seed => BiomeAt(region with { Seed = seed }, x, z));
     }
 
+    /// <summary>All six channels at one block with the active profile, or null for non-climate worlds.</summary>
+    public static long[]? ClimateAt(ProfileRegion region, int x, int z)
+    {
+        if (region.Dimension != 0 || (cv_version_capabilities(region.Engine) & 8) == 0) return null;
+        if (region.HasCustomBiomes)
+        {
+            var point = region with { X = x, Z = z, Scale = 1, Width = 1, Height = 1 };
+            return Enumerable.Range(1, 6).Select(layer => (long)ClimateValues(point, layer)[0]).ToArray();
+        }
+        var climate = new long[6];
+        Check(mb_climate6(region.Engine, region.Seed, region.LargeFlag, 1, x, region.Y, z, climate));
+        return climate;
+    }
+
     /// <summary>Exact Modern Overworld climate at one block or quart coordinate, in 1/10000 units.</summary>
     public static long[] Climate6(string version, long seed, int x, int y, int z, bool quart = false)
     {
