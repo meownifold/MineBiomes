@@ -32,6 +32,7 @@ public sealed record VersionProfile(
     ClimateBiomeTable? BiomeTable)
 {
     internal bool SupportsLargeBiomes { get; init; } = true;
+    public string? ExactRelease { get; init; }
     public ClimateSampling Sampling { get; init; }
     public string? BiomeTableVersion { get; init; }
     public override string ToString() => DisplayName;

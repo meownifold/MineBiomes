@@ -1,7 +1,9 @@
 #pragma once
 #include <stdint.h>
 
-#if defined(_WIN32) && defined(CV_BUILD_DLL)
+#if defined(CV_STATIC)
+#define CV_API
+#elif defined(_WIN32) && defined(CV_BUILD_DLL)
 #define CV_API __declspec(dllexport)
 #elif defined(_WIN32)
 #define CV_API __declspec(dllimport)
@@ -57,6 +59,16 @@ CV_API const char *mb_release_recipe(int index);
 CV_API const char *mb_release_server_sha1(int index);
 CV_API int mb_release_era(int index);
 CV_API int mb_release_id(const char *version);
+
+/* In-process accelerator interface. Use handles from this build, never
+ * serialize them. Unknown kernels return CV_UNSUPPORTED so the caller can
+ * use cv_biomes instead of silently substituting an older release. */
+enum MbSampler { MB_UNCLAMPED_118, MB_ROUNDED_1182, MB_FP64, MB_FP32_263 };
+enum MbClassifier { MB_VENDOR_TABLE, MB_TREE_263, MB_TREE_264 };
+typedef struct { int generator, sampler, classifier; } MbOverworldRecipe;
+CV_API int mb_overworld_recipe(int version, MbOverworldRecipe *out);
+CV_API int mb_validate_map(int mc, int dim, int large, int scale, int cell_x, int cell_z,
+    int block_y, int width, int height);
 
 CV_API int cv_supports_climate(int mc, int dim);
 CV_API const char *cv_biome_name(int mc, int biome);

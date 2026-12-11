@@ -72,9 +72,16 @@ class VanillaOverworld {
     }
 
     public static void main(String[] args) {
-        if (args.length != 2 || !java.util.Set.of("index","points","quart").contains(args[0])
+        if (args.length != 2 || !java.util.Set.of("index","points","quart","edges").contains(args[0])
                 || !java.util.Set.of("normal","large").contains(args[1]))
-            throw new IllegalArgumentException("expected index/points/quart and normal/large");
+            throw new IllegalArgumentException("expected index/points/quart/edges and normal/large");
+        boolean edges = args[0].equals("edges");
+        var probes = new ArrayList<int[]>();
+        if (edges) {
+            var input = new java.util.Scanner(System.in);
+            while (input.hasNextInt())
+                probes.add(new int[] {input.nextInt(), input.nextInt(), input.nextInt()});
+        }
         boolean large = args[1].equals("large");
         SharedConstants.tryDetectVersion();
         Bootstrap.bootStrap();
@@ -107,12 +114,16 @@ class VanillaOverworld {
                     var rng = new SplittableRandom(82432);
                     for (long seed : samples) {
                         var state = createState(noise, seed, gen, h);
-                        if (args[0].equals("quart")) {
+                        if (edges || args[0].equals("quart")) {
                             var sampler = state.createClimateSampler(net.minecraft.world.level.levelgen.densityfunction.SamplerContext.EMPTY_UNCACHED);
-                            int points = large ? 1024 : 8192;
+                            int points = edges ? probes.size() : large ? 1024 : 8192;
                             for (int i = 0; i < points; ++i) {
                                 int span = i < points / 2 ? 16384 : 7500000;
                                 int x = rng.nextInt(-span, span), y = rng.nextInt(-16, 80), z = rng.nextInt(-span, span);
+                                if (edges) {
+                                    int[] p = probes.get(i);
+                                    x = p[0]; y = p[1]; z = p[2];
+                                }
                                 cursor.remove();
                                 var q = sampler.sample(x, y, z);
                                 System.out.printf("MB_CLIMATE %d %d %d %d %d %d %d %d %d %d %s%n",

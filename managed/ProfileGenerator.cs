@@ -18,7 +18,8 @@ public sealed record ProfileRegion(string Generator, long Seed, int Dimension,
         return new(profile.GeneratorVersion, seed, dimension, x, z, blockY ?? profile.DefaultY,
             scale ?? profile.DefaultScale, width, height, profile.LargeBiomes,
             profile.BiomeOverrides, profile.NoiseParameters, profile.BiomeTable)
-            { Sampling = profile.Sampling, BiomeTableVersion = profile.BiomeTableVersion };
+            { Sampling = profile.Sampling, BiomeTableVersion = profile.BiomeTableVersion,
+              ExactRelease = profile.ExactRelease };
     }
 
     /// <summary>Create a normal Overworld query for an exact stable release.</summary>
@@ -30,8 +31,8 @@ public sealed record ProfileRegion(string Generator, long Seed, int Dimension,
         return new(version, seed, 0, x, z, blockY, scale, width, height) { ExactRelease = version };
     }
 
-    internal string? ExactRelease { get; init; }
-    internal int Engine => ExactRelease is string name ? ReleaseCatalog.mb_release_id(name) : ProfileGenerator.EngineId(Generator);
+    public string? ExactRelease { get; init; }
+    public int Engine => ExactRelease is string name ? ReleaseCatalog.mb_release_id(name) : ProfileGenerator.EngineId(Generator);
     internal int LargeFlag => Large ? 1 : 0;
     internal bool HasRules => Dimension == 0 && BiomeOverrides is { Count: > 0 };
     internal bool HasNoise => Dimension == 0 && NoiseParameters is { Count: > 0 };
@@ -75,6 +76,20 @@ public static class ProfileGenerator
         var ids = new int[seeds.Length];
         Check(mb_seed_biomes(mc, 0, x, y, z, seeds, seeds.Length, ids, ids.Length));
         return ids;
+    }
+
+    /// <summary>Sample a seed batch with the same rules, dimension and Y as a displayed map.</summary>
+    public static int[] SeedBiomes(ProfileRegion region, long[] seeds, int x, int z)
+    {
+        ArgumentNullException.ThrowIfNull(seeds);
+        int engine = region.Engine;
+        if (region.Dimension == 0 && !region.HasCustomBiomes && (cv_version_capabilities(engine) & 8) != 0)
+        {
+            var ids = new int[seeds.Length];
+            Check(mb_seed_biomes(engine, region.LargeFlag, x, region.Y, z, seeds, seeds.Length, ids, ids.Length));
+            return ids;
+        }
+        return Array.ConvertAll(seeds, seed => BiomeAt(region with { Seed = seed }, x, z));
     }
 
     /// <summary>Exact Modern Overworld climate at one block or quart coordinate, in 1/10000 units.</summary>

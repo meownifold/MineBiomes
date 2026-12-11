@@ -23,6 +23,8 @@ def sha256(data):
 def configure(library):
     lib = C.CDLL(str(library.resolve()))
     lib.mb_release_id.argtypes = [C.c_char_p]
+    lib.mb_release_name.argtypes = [C.c_int]
+    lib.mb_release_name.restype = C.c_char_p
     lib.cv_biome_name.argtypes = [C.c_int, C.c_int]
     lib.cv_biome_name.restype = C.c_char_p
     lib.cv_biome_at.argtypes = [C.c_int, C.c_uint64] + [C.c_int]*5
@@ -151,12 +153,19 @@ if __name__ == "__main__":
         sys.exit(climate(lib, version, Path(fixture), a.large, 4 if a.quart else 1))
     if a.large:
         p.error("--large is valid only with a climate oracle")
+    expected = {lib.mb_release_name(i).decode() for i in range(lib.mb_release_count())}
+    covered = set()
     n = diffs = count = 0
     for group in (early(a.library), late(lib), modern(lib, "modern_18_21"), modern(lib, "modern_26")):
         for version, n0, diff in group:
+            if version in covered or not n0:
+                raise ValueError(f"Duplicate or empty official corpus: {version}")
+            covered.add(version)
             print(f"{version}: {n0} comparisons, {diff} mismatches (early: by fingerprint)", flush=True)
             count += 1
             n += n0
             diffs += diff
     print(f"{count} releases, {n} comparisons, {diffs} mismatches")
+    if covered != expected:
+        raise ValueError(f"Release coverage differs from registry: {covered ^ expected}")
     sys.exit(bool(diffs) or count != 85 or n != 1039958)

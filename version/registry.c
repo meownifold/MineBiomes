@@ -72,6 +72,25 @@ int mb_version_resolve(int id, MbVersionSpec *out)
     return 1;
 }
 
+int mb_overworld_recipe(int version, MbOverworldRecipe *out)
+{
+    MbVersionSpec spec;
+    if (!out || !mb_version_resolve(version, &spec)) return CV_INVALID;
+    MbOverworldRecipe recipe = { .generator = spec.backend };
+    if (spec.sample == mb_sample_unclamped) recipe.sampler = MB_UNCLAMPED_118;
+    else if (spec.sample == mb_sample_1182) recipe.sampler = MB_ROUNDED_1182;
+    else if (spec.sample == mb_sample_fp64) recipe.sampler = MB_FP64;
+    else if (spec.sample == mb_sample_26_3) recipe.sampler = MB_FP32_263;
+    else return CV_UNSUPPORTED;
+
+    if (!spec.overworld) recipe.classifier = MB_VENDOR_TABLE;
+    else if (spec.overworld == &index263) recipe.classifier = MB_TREE_263;
+    else if (spec.overworld == &index264) recipe.classifier = MB_TREE_264;
+    else return CV_UNSUPPORTED;
+    *out = recipe;
+    return CV_OK;
+}
+
 const MbBiomeInfo *mb_version_extra_biome(const MbVersionSpec *spec, int id)
 {
     for (unsigned i = 0; i < spec->extra_count; ++i)

@@ -35,4 +35,11 @@ public static class ReleaseCatalog
         }
         return Array.AsReadOnly(releases);
     }
+
+    /// <summary>Stable releases in newest-first order, scoped to the normal Overworld.</summary>
+    public static IReadOnlyList<VersionProfile> OverworldProfiles() =>
+        Releases().Where(r => r.IsAvailable).Reverse().Select(r =>
+            new VersionProfile($"release/{r.Id}", $"{r.Id} · 正式版", r.Recipe, [0],
+                64, 4, false, false, r.Era == ReleaseEra.Modern, false, [], [], null)
+                { ExactRelease = r.Id, SupportsLargeBiomes = false }).ToArray();
 }

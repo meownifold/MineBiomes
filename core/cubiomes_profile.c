@@ -29,7 +29,7 @@ static int valid_coordinate(int64_t block)
     return block >= -30000000 && block <= 30000000;
 }
 
-static int map_status(int mc, int dim, int large, int scale, int x, int z, int y,
+int mb_validate_map(int mc, int dim, int large, int scale, int x, int z, int y,
     int width, int height)
 {
     int status = world_status(mc, dim, large);
@@ -133,7 +133,7 @@ static MbModernPlan stock_plan(const MbVersionSpec *spec)
 static int generate_map(int mc, uint64_t seed, int dim, int large, int layer,
     int scale, int x, int z, int y, int width, int height, int **result)
 {
-    int status = map_status(mc, dim, large, scale, x, z, y, width, height);
+    int status = mb_validate_map(mc, dim, large, scale, x, z, y, width, height);
     if (status != CV_OK) return status;
     if (layer < 0 || layer > NP_MAX) return CV_INVALID;
     MbVersionSpec spec;
@@ -246,7 +246,7 @@ int cv_configured_values_ex(int mc, int sampling, int biome_mc, uint64_t seed, i
     int order, const int *steps, int step_count, const int *params, int param_count,
     const uint64_t *nodes, int node_count)
 {
-    int status = map_status(mc, DIM_OVERWORLD, large, scale, cell_x, cell_z, block_y, width, height);
+    int status = mb_validate_map(mc, DIM_OVERWORLD, large, scale, cell_x, cell_z, block_y, width, height);
     if (status != CV_OK)
         return status;
     if (!cv_supports_climate(mc, DIM_OVERWORLD))
@@ -315,7 +315,7 @@ int cv_biomes_with_rules(int mc, uint64_t seed, int large, int scale, int cell_x
 
 int cv_biome_at(int mc, uint64_t seed, int dim, int large, int x, int y, int z)
 {
-    if (map_status(mc, dim, large, 1, x, z, y, 1, 1) != CV_OK) return -1;
+    if (mb_validate_map(mc, dim, large, 1, x, z, y, 1, 1) != CV_OK) return -1;
     MbVersionSpec spec;
     if (!mb_version_resolve(mc, &spec)) return -1;
     if (spec.sample && dim == DIM_OVERWORLD) {
@@ -332,7 +332,7 @@ int mb_climate6(int version, uint64_t seed, int large, int scale, int x, int y, 
     int64_t climate[6])
 {
     if (!climate || (scale != 1 && scale != 4)) return CV_INVALID;
-    int status = map_status(version, DIM_OVERWORLD, large, scale, x, z, y, 1, 1);
+    int status = mb_validate_map(version, DIM_OVERWORLD, large, scale, x, z, y, 1, 1);
     if (status != CV_OK) return status;
     if (scale == 4 && (y < -512 || y > 511)) return CV_INVALID;
     MbVersionSpec spec;
@@ -352,7 +352,7 @@ int mb_seed_biomes(int version, int large, int x, int y, int z,
     const uint64_t *seeds, int count, int *biomes, int capacity)
 {
     if (count < 0 || capacity < count || (count && (!seeds || !biomes))) return CV_INVALID;
-    int status = map_status(version, DIM_OVERWORLD, large, 1, x, z, y, 1, 1);
+    int status = mb_validate_map(version, DIM_OVERWORLD, large, 1, x, z, y, 1, 1);
     if (status != CV_OK) return status;
     MbVersionSpec spec;
     if (!mb_version_resolve(version, &spec) || !spec.sample) return CV_UNSUPPORTED;

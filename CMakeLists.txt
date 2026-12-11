@@ -78,6 +78,8 @@ if(CUBIOMES_PROFILE_BUILD_TESTS)
     target_include_directories(profile_checks PRIVATE "${CUBIOMES_DIR}")
     target_link_libraries(profile_checks PRIVATE CubiomesProfile)
     add_test(NAME profile_native_checks COMMAND profile_checks)
+    add_test(NAME official_edges COMMAND "${Python3_EXECUTABLE}"
+        "${CMAKE_CURRENT_SOURCE_DIR}/tests/replay_edges.py" --cpu "$<TARGET_FILE:CubiomesProfile>")
     if(Python3_VERSION VERSION_GREATER_EQUAL "3.10")
         add_test(NAME official_replay COMMAND "${Python3_EXECUTABLE}"
             "${CMAKE_CURRENT_SOURCE_DIR}/tests/replay_compat.py" "$<TARGET_FILE:CubiomesProfile>")

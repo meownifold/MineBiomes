@@ -32,8 +32,15 @@ class VanillaClimate26_2 {
     }
 
     public static void main(String[] args) {
-        if (args.length != 2 || !args[0].equals("quart") || !args[1].equals("normal"))
-            throw new IllegalArgumentException("expected quart normal");
+        if (args.length != 2 || !java.util.Set.of("quart", "edges").contains(args[0]) || !args[1].equals("normal"))
+            throw new IllegalArgumentException("expected quart/edges normal");
+        boolean edges = args[0].equals("edges");
+        var probes = new java.util.ArrayList<int[]>();
+        if (edges) {
+            var input = new java.util.Scanner(System.in);
+            while (input.hasNextInt())
+                probes.add(new int[] {input.nextInt(), input.nextInt(), input.nextInt()});
+        }
         SharedConstants.tryDetectVersion();
         Bootstrap.bootStrap();
         var config = new WorldLoader.InitConfig(
@@ -58,9 +65,13 @@ class VanillaClimate26_2 {
                     var state = RandomState.create(gen.generatorSettings().value(), noise, seed);
                     var sampler = state.sampler();
 
-                    for (int i=0; i<8192; i++) {
+                    for (int i=0; i<(edges ? probes.size() : 8192); i++) {
                         int lim=i<4096?16384:7500000;
                         int x=rng.nextInt(-lim,lim), y=rng.nextInt(-16,80), z=rng.nextInt(-lim,lim);
+                        if (edges) {
+                            int[] probe = probes.get(i);
+                            x = probe[0]; y = probe[1]; z = probe[2];
+                        }
                         var p=sampler.sample(x,y,z);
                         cursor.remove();
                         var biome=params.findValue(p);

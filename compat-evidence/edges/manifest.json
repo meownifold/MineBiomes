@@ -1,0 +1,37 @@
+{
+  "26.2-normal.tsv": {
+    "sha256": "e477958fa392049f7522698f686449e7eeeea747a66d1d6b15a68563860502ae",
+    "rows": 13800,
+    "at_floor": 3880,
+    "near_border": 5940,
+    "biome_transitions": 639
+  },
+  "26.3-large.tsv": {
+    "sha256": "e5e450d8a205a28cfc94c1bbe9d78fa9af7348a9c18755ef81270c71eb9e262e",
+    "rows": 13800,
+    "at_floor": 3880,
+    "near_border": 5940,
+    "biome_transitions": 326
+  },
+  "26.3-normal.tsv": {
+    "sha256": "bbc0fbfa622aef146dd2009c66b79c67c6866f46a85e1b3cb7759f290e796eb2",
+    "rows": 13800,
+    "at_floor": 3880,
+    "near_border": 5940,
+    "biome_transitions": 643
+  },
+  "26.4-large.tsv": {
+    "sha256": "58e28e7dbb8e102ad5dacb6da56b43fcc2461239b3c558f5c51f303f705f4c2a",
+    "rows": 13800,
+    "at_floor": 3880,
+    "near_border": 5940,
+    "biome_transitions": 327
+  },
+  "26.4-normal.tsv": {
+    "sha256": "e126244fa9ad125684bb56bd995e9246a6d934541dafad81c75d430f5aa9ded7",
+    "rows": 13800,
+    "at_floor": 3880,
+    "near_border": 5940,
+    "biome_transitions": 659
+  }
+}
