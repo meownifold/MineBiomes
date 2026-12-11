@@ -4,7 +4,7 @@ Run these commands at the bundle root (or in a disposable staging directory) wit
 For a Git checkout, copy this entire `compat-checks/` directory to the staging
 directory, generate its `cubiomes/` tree as described in the compatibility guide,
 and replace `MineBiomes/compat-evidence` below with the checkout’s absolute
-`compat-evidence/` path. Do not overwrite the native `cubiomes` submodule.
+`compat-evidence/` path. Keep the native `vendor/cubiomes` snapshot separate.
 Using a compiler and build settings common to both runs makes binary ABI
 claims meaningful.
 

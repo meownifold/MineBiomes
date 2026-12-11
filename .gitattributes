@@ -1,0 +1,4 @@
+# Keep the imported files byte-identical to their source blobs on every OS.
+vendor/cubiomes/** -text
+# The oracle checksums cover the original byte stream, including LF.
+compat-evidence/legacy_late/**/*.txt text eol=lf

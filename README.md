@@ -1,7 +1,8 @@
 # MineBiomes
 
 A native seed-search engine and biome library for Minecraft Java Edition.
-Keep the tested parts of [cubiomes-p `3df0e9f`](https://github.com/meownifold/cubiomes-p/commit/3df0e9f246bff626a0e0802383d88424f294d541), make version differences explicit, and keep the hot path small.
+Version recipes share noise, climate and classification kernels. The repository
+includes the pinned generator sources and the [history of cubiomes-p](https://github.com/meownifold/MineBiomes/commit/3df0e9f246bff626a0e0802383d88424f294d541).
 
 | Layer | Responsibility |
 | --- | --- |
@@ -19,11 +20,9 @@ compatibility paths. Legacy is categorical, not fake six-dimensional climate.
 ## Build and run
 
 Requires CMake 3.18+, Python 3.9+, and a GNU-compatible C compiler. Use
-MinGW-w64 GCC for Windows x64. Git users initialize the pinned Cubiomes
-submodule; the standalone source ZIP already includes it.
+MinGW-w64 GCC for Windows x64. A plain clone or source ZIP is sufficient.
 
 ```sh
-git submodule update --init --recursive  # Git checkout only
 cmake -S . -B build -DCMAKE_BUILD_TYPE=Release -DCUBIOMES_PROFILE_BUILD_TESTS=ON
 cmake --build build --config Release
 ctest --test-dir build -C Release --output-on-failure
@@ -41,8 +40,9 @@ runtime JSON is needed to build or run the built-in 26.4 support.
 ### Library and viewer compatibility
 
 For a source-level replacement for original Cubitect Cubiomes, see the
-[drop-in compatibility guide](CUBIOMES-COMPAT.md). The `cubiomes` submodule
-in this checkout is the native build dependency, not the stock-API export.
+[drop-in compatibility guide](CUBIOMES-COMPAT.md). The internal generator in
+[`vendor/cubiomes`](vendor/cubiomes) is available to CMake consumers through
+`MineBiomes::Generator`. Use `MineBiomes::MineBiomes` for release-aware queries.
 
 The `CubiomesProfile` library name, `cv_*` C ABI, and `Cubiomes.Profile`
 .NET 8 API are retained. Stock C entry points include `mb_release_id`,

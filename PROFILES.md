@@ -34,7 +34,7 @@
 可从经过验证的 cubiomes 头文件导出新表。在仓库根目录运行下面的命令，即可重新生成示例的表文件。对目标版本新增的群系，可多次传入 `--biome ID 资源名 颜色`。
 
 ```powershell
-python tools/export_biome_table.py cubiomes/tables/btree263.h examples/tables/btree263.json --biome 188 minecraft:dappled_forest '#EB9234'
+python tools/export_biome_table.py vendor/cubiomes/tables/btree263.h examples/tables/btree263.json --biome 188 minecraft:dappled_forest '#EB9234'
 ```
 
 表的 `order` 是分支数（2 至 16），`steps` 是 cubiomes 各层的步长并以 0 结尾。`parameters` 包含至多 256 对闭区间端点，按气候数值的 10000 倍记录为整数。`nodes` 使用 cubiomes 紧凑前序布局，每项是 16 位十六进制字符串。最低六个字节依次引用六个轴的参数区间；最高两个字节记录首子节点索引，或以 `FF` 和群系 ID 编码叶节点。可选的 `biomes` 数组中，每项包含 `id`、`name` 和 `color`。省略的 ID 使用基础引擎的命名及配色。

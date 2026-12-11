@@ -15,7 +15,7 @@ python3 tools/export_cubitect_compat.py /tmp/cubitect-stock /tmp/minebiomes-drop
 ```
 
 The export path must not already exist. Use the exported directory below, not
-MineBiomes' own `cubiomes` submodule.
+MineBiomes' internal `vendor/cubiomes` generator.
 
 ### Use the existing integration
 

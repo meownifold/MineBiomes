@@ -9,13 +9,13 @@ add_custom_command(OUTPUT "${CMAKE_CURRENT_BINARY_DIR}/mb_releases.inc"
     COMMAND "${Python3_EXECUTABLE}" "${_compile_releases}" "${CMAKE_CURRENT_BINARY_DIR}/mb_releases.inc" ${_release_sources}
     DEPENDS "${_compile_releases}" ${_release_sources} VERBATIM)
 
-set(CUBIOMES_DIR "${CMAKE_CURRENT_SOURCE_DIR}/cubiomes" CACHE PATH "Path to the pinned cubiomes source tree")
+set(CUBIOMES_DIR "${CMAKE_CURRENT_SOURCE_DIR}/vendor/cubiomes" CACHE PATH "Path to the pinned cubiomes source tree")
 option(CUBIOMES_PROFILE_BUILD_TESTS "Build CPU engine and biome table checks" OFF)
 if(MSVC)
     message(FATAL_ERROR "Use a GNU-compatible C compiler for cubiomes, such as MinGW-w64 GCC.")
 endif()
 if(NOT EXISTS "${CUBIOMES_DIR}/generator.c")
-    message(FATAL_ERROR "Initialize the cubiomes submodule or set CUBIOMES_DIR.")
+    message(FATAL_ERROR "Missing vendor/cubiomes/generator.c. Restore the snapshot or set CUBIOMES_DIR.")
 endif()
 
 add_library(mb_vendor OBJECT
@@ -28,6 +28,18 @@ target_include_directories(mb_vendor PRIVATE "${CUBIOMES_DIR}")
 target_compile_features(mb_vendor PRIVATE c_std_11)
 target_compile_options(mb_vendor PRIVATE -fwrapv -fno-fast-math -ffp-contract=off)
 set_target_properties(mb_vendor PROPERTIES POSITION_INDEPENDENT_CODE ON C_VISIBILITY_PRESET hidden)
+
+# Low-level generator API used by the CUDA backend and native map viewers.
+# Share the compiled generator with the profile engine. Do not expose these
+# internal symbols through the stable DLL ABI.
+add_library(mb_generator STATIC EXCLUDE_FROM_ALL
+    $<TARGET_OBJECTS:mb_vendor> ${CUBIOMES_DIR}/quadbase.c ${CUBIOMES_DIR}/xradv.c)
+add_library(MineBiomes::Generator ALIAS mb_generator)
+target_include_directories(mb_generator PUBLIC "${CUBIOMES_DIR}")
+target_compile_features(mb_generator PRIVATE c_std_11)
+target_compile_options(mb_generator PRIVATE -fwrapv -fno-fast-math -ffp-contract=off)
+target_link_libraries(mb_generator PUBLIC m)
+set_target_properties(mb_generator PROPERTIES POSITION_INDEPENDENT_CODE ON)
 
 add_library(CubiomesProfile SHARED
     core/cubiomes_profile.c core/generation.c core/sampling.c core/judgment.c
@@ -66,6 +78,10 @@ if(CUBIOMES_PROFILE_BUILD_TESTS)
     target_include_directories(profile_checks PRIVATE "${CUBIOMES_DIR}")
     target_link_libraries(profile_checks PRIVATE CubiomesProfile)
     add_test(NAME profile_native_checks COMMAND profile_checks)
+    if(Python3_VERSION VERSION_GREATER_EQUAL "3.10")
+        add_test(NAME official_replay COMMAND "${Python3_EXECUTABLE}"
+            "${CMAKE_CURRENT_SOURCE_DIR}/tests/replay_compat.py" "$<TARGET_FILE:CubiomesProfile>")
+    endif()
     add_executable(generation_checks tests/generation_checks.c core/generation.c core/sampling.c
         $<TARGET_OBJECTS:mb_vendor>)
     target_include_directories(generation_checks PRIVATE core "${CUBIOMES_DIR}")
