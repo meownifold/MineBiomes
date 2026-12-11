@@ -1,0 +1,13 @@
+{
+  "release": "1.20.3",
+  "native_lookup": "1.20.3",
+  "server_sha1": "4fb536bfd4a83d61cdbaf684b8d311e66e7d4c49",
+  "metadata_sha1": "417469cc968d4e7330f09a97efaf8ebe63f47655",
+  "mappings_sha1": "c1cafe916dd8b58ed1fe0564fc8f786885224e62",
+  "official_blocks": 1056,
+  "different_biomes": 52,
+  "mismatches": 0,
+  "status": "sample-match",
+  "expected_sha256": "f6ddab3dfdb4aaa55d0a10ef6148795cb79c8965abc037e263bd006bd03c2c94",
+  "differences": []
+}

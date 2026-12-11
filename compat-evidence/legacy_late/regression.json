@@ -1,0 +1,29 @@
+{
+  "finding": "Prior to the exact-release fix, 1.15 through 1.17.1 each had the same 12 single-block mismatches in the original 384-row fixture. All 192 quarter-scale samples passed. This file describes the superseded implementation, not the current run.",
+  "affected_versions": [
+    "1.15",
+    "1.15.1",
+    "1.15.2",
+    "1.16",
+    "1.16.1",
+    "1.16.2",
+    "1.16.3",
+    "1.16.4",
+    "1.16.5",
+    "1.17",
+    "1.17.1"
+  ],
+  "original_rows_sha256": "222bbc835d356dc30c9e66af7154e9550ed93ffdaf820c3d9d4324087adcd6d4",
+  "example": {
+    "row": 59,
+    "seed": "0",
+    "scale": 1,
+    "x": -95011,
+    "y": 64,
+    "z": 631,
+    "vanilla": 1,
+    "native": 16,
+    "native_status": 0
+  },
+  "independent_check": "Using the same vendored voronoiAccess3D(getVoronoiSHA(seed), x, 0, z) to select the original scale-4 biome resolved all 12 differences in the original 1.15 test, matching the vanilla Overworld constant-column zoomer."
+}

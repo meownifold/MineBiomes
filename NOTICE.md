@@ -1,7 +1,16 @@
 # Source and licenses
 
-The profile loader, native biome profile implementation, examples and tests were extracted from the [CPU viewer at commit 5f108fc](https://github.com/meownifold/cubiomes-viewer/tree/5f108fccadbe3df0429857049208c6e12b76e735/winui). The project retains the viewer's [GPLv3 license](LICENSE).
+MineBiomes is licensed under [GPLv3](LICENSE). The profile loader,
+compatibility API, examples and tests build on the CPU viewer extraction
+and [meownifold/cubiomes-p commit 3df0e9f](https://github.com/meownifold/cubiomes-p/commit/3df0e9f246bff626a0e0802383d88424f294d541).
+The FP32 raw kernel and climate assembly are taken from that tested
+implementation and split into generation and sampling.
 
-The pinned cubiomes generator and the biome table exported from it retain the cubiomes copyright and MIT license. See [the generator license](cubiomes/LICENSE) and [the notice alongside the table](examples/tables/LICENSE).
+The pinned Cubiomes source and its exported snapshot table retain the
+Cubiomes copyright and MIT license. See [the generator license](cubiomes/LICENSE)
+and [the snapshot-table notice](examples/tables/LICENSE).
 
-The numeric climate parameter tree for the default 26.3 Overworld was extracted from Mojang's [Minecraft Java 26.3 server](https://www.minecraft.net/en-us/article/minecraft-java-edition-26-3). The server SHA-1 and the tree layout are recorded in [the generated header](native/biome_table_26_3.h).
+The built-in 26.3/26.4 indexes are numeric interval, biome-ID, and traversal
+data extracted and verified against the indicated Mojang server releases.
+No Mojang server JAR, executable code or game media are included. The optional
+exporters call the locally supplied or downloaded official JAR independently.

@@ -1,0 +1,20 @@
+{
+  "id": "26.2",
+  "descriptor_url": "https://piston-meta.mojang.com/v1/packages/5d60a1dceaec1b87c0e0482536ed93cc38aed256/26.2.json",
+  "descriptor_sha1": "5d60a1dceaec1b87c0e0482536ed93cc38aed256",
+  "server_url": "https://piston-data.mojang.com/v1/objects/823e2250d24b3ddac457a60c92a6a941943fcd6a/server.jar",
+  "server_sha1": "823e2250d24b3ddac457a60c92a6a941943fcd6a",
+  "server_bytes": 60894273,
+  "oracle_fixture": "points-7eb5dca7d26a7dfb4d37641527b6ba798b511900298c3b828e3db9582ad2bb45.tsv.gz",
+  "oracle_tsv_sha256": "7eb5dca7d26a7dfb4d37641527b6ba798b511900298c3b828e3db9582ad2bb45",
+  "native_lookup": "26.2",
+  "native_lookup_api": "mb_release_id",
+  "samples": 3587,
+  "mismatches": 0,
+  "batch_samples": 1024,
+  "batch_mismatches": 0,
+  "seeds": 10,
+  "distinct_biomes": 55,
+  "first_mismatches": [],
+  "status": "sample-match"
+}

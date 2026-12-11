@@ -31,6 +31,7 @@ public sealed record VersionProfile(
     IReadOnlyList<NoiseParameter> NoiseParameters,
     ClimateBiomeTable? BiomeTable)
 {
+    internal bool SupportsLargeBiomes { get; init; } = true;
     public ClimateSampling Sampling { get; init; }
     public string? BiomeTableVersion { get; init; }
     public override string ToString() => DisplayName;
@@ -76,13 +77,21 @@ public sealed class ProfileCatalog
         var engines = new Dictionary<string, VersionProfile>(StringComparer.Ordinal);
         bool hasEnd = false;
         bool hasClimate = false;
-        foreach (string version in engineVersions)
+        for (int i = 0; i < engineVersions.Count; i++)
         {
+            string version = engineVersions[i];
             if (version == "1.0") hasEnd = true;
             if (version == "1.18") hasClimate = true;
             int[] dimensions = hasEnd ? [0, -1, 1] : [0, -1];
+            int? flags = (engineVersions as ProfileGenerator.NativeVersionList)?.Capabilities(i);
+            if (flags is int bits)
+                dimensions = new[] { (Dimension: 0, Mask: 1), (Dimension: -1, Mask: 2), (Dimension: 1, Mask: 4) }
+                    .Where(d => (bits & d.Mask) != 0).Select(d => d.Dimension).ToArray();
             var profile = new VersionProfile(version, version, version, dimensions,
-                64, 4, false, true, hasClimate, false, Array.Empty<BiomeOverride>(), Array.Empty<NoiseParameter>(), null);
+                64, 4, false, flags is null || (flags.Value & 16) != 0,
+                flags is null ? hasClimate : (flags.Value & 8) != 0,
+                false, Array.Empty<BiomeOverride>(), Array.Empty<NoiseParameter>(), null)
+                { SupportsLargeBiomes = flags is null || (flags.Value & 32) != 0 };
             builtIns.Add(profile);
             engines.Add(version, profile);
         }
@@ -155,6 +164,11 @@ public sealed class ProfileCatalog
             }
             dimensions = selected.AsReadOnly();
         }
+
+        if (file.LargeBiomes && !engine.SupportsLargeBiomes)
+            throw new InvalidDataException($"生成器 {engine.GeneratorVersion} 不支持 largeBiomes。");
+        if (file.EnableStructures && !engine.EnableStructures)
+            throw new InvalidDataException($"生成器 {engine.GeneratorVersion} 不支持 enableStructures。");
 
         ClimateSampling sampling = file.ClimateSampling switch
         {

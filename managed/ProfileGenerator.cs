@@ -21,7 +21,17 @@ public sealed record ProfileRegion(string Generator, long Seed, int Dimension,
             { Sampling = profile.Sampling, BiomeTableVersion = profile.BiomeTableVersion };
     }
 
-    internal int Engine => ProfileGenerator.EngineId(Generator);
+    /// <summary>Create a normal Overworld query for an exact stable release.</summary>
+    public static ProfileRegion FromRelease(string version, long seed, int x, int z,
+        int width = 1, int height = 1, int blockY = 64, int scale = 1)
+    {
+        if (ReleaseCatalog.mb_release_id(version) <= 0)
+            throw new ArgumentException($"Exact release {version} is unavailable in this build.", nameof(version));
+        return new(version, seed, 0, x, z, blockY, scale, width, height) { ExactRelease = version };
+    }
+
+    internal string? ExactRelease { get; init; }
+    internal int Engine => ExactRelease is string name ? ReleaseCatalog.mb_release_id(name) : ProfileGenerator.EngineId(Generator);
     internal int LargeFlag => Large ? 1 : 0;
     internal bool HasRules => Dimension == 0 && BiomeOverrides is { Count: > 0 };
     internal bool HasNoise => Dimension == 0 && NoiseParameters is { Count: > 0 };
@@ -39,6 +49,7 @@ public static class ProfileGenerator
     private const CallingConvention Abi = CallingConvention.Cdecl;
     [DllImport(Dll, CallingConvention = Abi)] private static extern int cv_version_count();
     [DllImport(Dll, CallingConvention = Abi)] private static extern IntPtr cv_version_name(int version);
+    [DllImport(Dll, CallingConvention = Abi)] private static extern int cv_version_capabilities(int version);
     [DllImport(Dll, CallingConvention = Abi)] private static extern int cv_biomes(int version, long seed, int dim, int large, int scale, int cellX, int cellZ, int y, int width, int height, [Out] int[] ids, int count);
     [DllImport(Dll, CallingConvention = Abi)] private static extern int cv_biome_at(int version, long seed, int dim, int large, int x, int y, int z);
     [DllImport(Dll, CallingConvention = Abi)] private static extern IntPtr cv_biome_name(int version, int id);
@@ -50,8 +61,47 @@ public static class ProfileGenerator
         int order, int[] steps, int stepCount, int[] parameters, int paramCount, ulong[] nodes, int nodeCount);
     [DllImport(Dll, CallingConvention = Abi)] private static extern int cv_climate_values(int version, long seed, int large, int layer, int scale, int cellX, int cellZ, int y, int width, int height, [Out] int[] values, int count);
 
-    public static IReadOnlyList<string> Versions { get; } = Enumerable.Range(1, cv_version_count())
-        .Select(i => Marshal.PtrToStringUTF8(cv_version_name(i)) ?? throw new InvalidDataException($"生成器 {i} 缺少版本名。")).ToArray();
+    [DllImport(Dll, CallingConvention = Abi)] private static extern int mb_seed_biomes(int version, int large,
+        int x, int y, int z, [In] long[] seeds, int count, [Out] int[] biomes, int capacity);
+    [DllImport(Dll, CallingConvention = Abi)] private static extern int mb_climate6(int version, long seed, int large,
+        int scale, int x, int y, int z, [Out] long[] climate);
+
+    /// <summary>Exact cold Modern Overworld biome IDs for a batch of seeds at one block.</summary>
+    public static int[] SeedBiomes(string version, long[] seeds, int x, int y, int z)
+    {
+        ArgumentNullException.ThrowIfNull(seeds);
+        int mc = ReleaseCatalog.mb_release_id(version);
+        if (mc <= 0) throw new ArgumentException($"Unknown release {version}.", nameof(version));
+        var ids = new int[seeds.Length];
+        Check(mb_seed_biomes(mc, 0, x, y, z, seeds, seeds.Length, ids, ids.Length));
+        return ids;
+    }
+
+    /// <summary>Exact Modern Overworld climate at one block or quart coordinate, in 1/10000 units.</summary>
+    public static long[] Climate6(string version, long seed, int x, int y, int z, bool quart = false)
+    {
+        int mc = ReleaseCatalog.mb_release_id(version);
+        if (mc <= 0) throw new ArgumentException($"Unknown release {version}.", nameof(version));
+        var climate = new long[6];
+        Check(mb_climate6(mc, seed, 0, quart ? 4 : 1, x, y, z, climate));
+        return climate;
+    }
+
+    internal sealed class NativeVersionList(string[] names) : IReadOnlyList<string>
+    {
+        public int Count => names.Length;
+        public string this[int index] => names[index];
+        public IEnumerator<string> GetEnumerator() => ((IEnumerable<string>)names).GetEnumerator();
+        System.Collections.IEnumerator System.Collections.IEnumerable.GetEnumerator() => names.GetEnumerator();
+        internal int? Capabilities(int index)
+        {
+            try { return cv_version_capabilities(index + 1); }
+            catch (EntryPointNotFoundException) { return null; } // Legacy native library.
+        }
+    }
+
+    public static IReadOnlyList<string> Versions { get; } = new NativeVersionList(Enumerable.Range(1, cv_version_count())
+        .Select(i => Marshal.PtrToStringUTF8(cv_version_name(i)) ?? throw new InvalidDataException($"生成器 {i} 缺少版本名。")).ToArray());
     private static readonly Dictionary<string, int> Engines = Versions.Select((name, i) => (name, id: i + 1)).ToDictionary(x => x.name, x => x.id);
     public static int EngineId(string name) => Engines.TryGetValue(name, out int id) ? id : throw new ArgumentException($"未知生成器 {name}");
 

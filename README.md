@@ -1,27 +1,80 @@
-# cubiomes-p
+# MineBiomes
 
-Source and license details are in [NOTICE.md](NOTICE.md).
+A native seed-search engine and biome library for Minecraft Java Edition.
+Keep the tested parts of [cubiomes-p `3df0e9f`](https://github.com/meownifold/cubiomes-p/commit/3df0e9f246bff626a0e0802383d88424f294d541), make version differences explicit, and keep the hot path small.
 
-This CPU library samples Minecraft Java Edition biomes using a built-in cubiomes generator and a JSON version profile. All built-in Overworld versions from 1.18 use the same profile sampling pipeline. Profiles can choose the sampling rules and classifier independently, override noise parameters, load an external climate-to-biome tree, and apply ordered biome rules. The built-in 26.3 profile uses the release's FP32 sampling rules and biome tree. See the [profile format and examples](PROFILES.md).
+| Layer | Responsibility |
+| --- | --- |
+| [Generation](core/generation.c) | Seed/initialize noise and evaluate raw Perlin stacks. The 26.3 kernel keeps coordinates and lattice selection in FP64, with FP32 interpolation and octave accumulation. |
+| [Sampling](core/sampling.c) | Shift coordinates, assemble the six climate values including spline/depth, then quantize to integer 1/10000 units. |
+| [Judgment](core/judgment.c) | Map a climate vector to a biome. The ordered 26.3/26.4 trees share [a compact evaluator](core/biome_index.c) but use different interval rules. |
 
-The native C interface is declared in [cubiomes_profile.h](native/cubiomes_profile.h). Applications using .NET 8 can reference [Cubiomes.Profile.csproj](managed/Cubiomes.Profile.csproj) for JSON loading, validation and sampling. The library runs independently of both Viewer frontends.
+[Version recipes](version/README.md) compose these layers in code. 26.3 and 26.4
+share the first two. A single block selects its exact Voronoi source before
+evaluating climate; dense maps reuse each sampled quart. Search dispatches
+one recipe per native batch; the vendor generator is still used for seed
+initialization, older raw-noise kernels, Legacy and the non-Overworld
+compatibility paths. Legacy is categorical, not fake six-dimensional climate.
 
-## Build and verify
+## Build and run
 
-Use CMake 3.18+, a GNU-compatible C compiler, Ninja, and the .NET 8 SDK. On Windows use x64 MinGW-w64. Run from the recursively cloned repository, or supply `-DCUBIOMES_DIR=/path/to/cubiomes` to use a checkout of the pinned dependency.
+Requires CMake 3.18+, Python 3.9+, and a GNU-compatible C compiler. Use
+MinGW-w64 GCC for Windows x64. Git users initialize the pinned Cubiomes
+submodule; the standalone source ZIP already includes it.
 
 ```sh
-git submodule update --init --recursive
-cmake -S . -B build -G Ninja -DCMAKE_BUILD_TYPE=Release -DCUBIOMES_PROFILE_BUILD_TESTS=ON
-cmake --build build
-ctest --test-dir build --output-on-failure
-dotnet run --project tests/ProfileChecks.csproj
+git submodule update --init --recursive  # Git checkout only
+cmake -S . -B build -DCMAKE_BUILD_TYPE=Release -DCUBIOMES_PROFILE_BUILD_TESTS=ON
+cmake --build build --config Release
+ctest --test-dir build -C Release --output-on-failure
+./build/minebiomes versions
+./build/minebiomes probe 26.4 8675309 1472 0 352
+./build/minebiomes search 26.4 8675309 1 1472 0 352 minecraft:ice_caves
 ```
 
-Make the native shared library available to the .NET process. On Windows PowerShell run `$env:PATH = (Resolve-Path build).Path + ";" + $env:PATH`. On Linux run `export LD_LIBRARY_PATH="$PWD/build${LD_LIBRARY_PATH:+:$LD_LIBRARY_PATH}"`.
+The CLI uses exact release IDs and normal Overworld block coordinates.
+Search (Modern only) scans a consecutive unsigned 64-bit range, accepting
+and printing Minecraft's signed seed notation. Matches are written to
+stdout and the count to stderr. No JAR, server, network connection, or
+runtime JSON is needed to build or run the built-in 26.4 support.
+
+### Library and viewer compatibility
+
+For a source-level replacement for original Cubitect Cubiomes, see the
+[drop-in compatibility guide](CUBIOMES-COMPAT.md). The `cubiomes` submodule
+in this checkout is the native build dependency, not the stock-API export.
+
+The `CubiomesProfile` library name, `cv_*` C ABI, and `Cubiomes.Profile`
+.NET 8 API are retained. Stock C entry points include `mb_release_id`,
+`mb_climate6` (six-channel block or quart probe) and `mb_seed_biomes` (native
+batch). .NET exposes `ReleaseCatalog.Releases()`,
+`ProfileRegion.FromRelease(...)`, `ProfileGenerator.Climate6`, and
+`ProfileGenerator.SeedBiomes`. Existing [JSON profiles](PROFILES.md) still work
+for opt-in custom data; they are not required to add a built-in version.
+
+On Linux:
 
 ```sh
-dotnet run --project sample/ProfileQuery.csproj -- examples/map-26.3-from-26.2.json -3829811542736183482 68148 77 80990
+export LD_LIBRARY_PATH="$PWD/build"
+dotnet run --project tests/ProfileChecks.csproj -c Release -- --native-26.4
+dotnet run --project sample/ProfileQuery.csproj -- examples/modern-release-profile.json -3829811542736183482 68148 77 80990
 ```
 
-This sample reads the 26.3 table profile and prints `188 minecraft:dappled_forest`. To sample a rectangle, load a single file with `ProfileCatalog.LoadFile(ProfileGenerator.Versions, path)`, check its diagnostics, select the custom profile, and call `ProfileGenerator.Biomes(ProfileRegion.FromProfile(profile, seed, dimension, blockX, blockZ, width, height))`. Width and height count cells at the selected scale. Results are row-major. `ClimateValues` returns the requested climate layer in units of 1/10000.
+On Windows add the DLL directory to `PATH`. The CMake build also supports
+`-DCUBIOMES_DIR=/path/to/pinned/cubiomes` and `cmake --install`.
+
+## Scope and verification
+
+The exact catalog has **85 stable releases**: 52 Legacy (1.7.2–1.17.1) and
+33 Modern (1.18–26.4). The Mojang launcher has no separate stable ID `1.7`;
+the old family alias is kept. Ancient (before 1.7) is reserved, not
+implemented as exact releases. Exact handles cover the normal Overworld
+biome query. The built-in 26.3/26.4 aliases also provide sampled Large Biomes
+support; 26.4 rejects Nether, End and structures. Terrain is out of scope.
+Scales above 4 are unshifted viewer previews, not exact seed filters.
+Point/seed classification is cold, so query order does not affect it;
+vanilla's warm world-generation lookup can remember a previous leaf on a tie.
+
+See [VERIFICATION.md](VERIFICATION.md) for the compatibility replay,
+layer-specific JAR checks, limits, and benchmark. See [NOTICE.md](NOTICE.md)
+for provenance. Mojang JARs are test oracles only and are not distributed.

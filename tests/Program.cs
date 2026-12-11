@@ -7,7 +7,7 @@ var catalog = ProfileCatalog.Load(engines, examples);
 Check(catalog.Diagnostics.Count == 0, string.Join(Environment.NewLine, catalog.Diagnostics));
 Check(catalog.Profiles.Count == engines.Length + 5, "Discover five profiles, excluding nested table files.");
 Check(catalog.Profiles[^1].Dimensions.SequenceEqual([0, -1]), "Beta dimensions");
-Check(catalog.Profiles[5].Id == "26.3", "Built-in version ordering");
+Check(catalog.Profiles.Any(p => p.Id == "26.3" && !p.IsCustom), "Built-in 26.3");
 var release = catalog.Profiles.Single(p => p.Id == "26.3-release-example");
 Check(release.GeneratorVersion == "26.2" && release.Sampling == ClimateSampling.Vanilla26_3
     && release.BiomeTableVersion == "26.3", "Climate and classifier are selected independently");
@@ -112,6 +112,40 @@ try
 finally
 {
     scratch.Delete(recursive: true);
+}
+if (args.Contains("--native-26.4"))
+{
+    var nativeCatalog = ProfileCatalog.Load(ProfileGenerator.Versions, examples);
+    Check(nativeCatalog.Diagnostics.Count == 0, "Native catalog diagnostics");
+    var native263 = nativeCatalog.Profiles.Single(p => p.Id == "26.3");
+    var native264 = nativeCatalog.Profiles.Single(p => p.Id == "26.4");
+    Check(native264.Dimensions.SequenceEqual([0]) && native264.SupportsClimate && !native264.EnableStructures,
+        "26.4 capabilities loaded through the legacy P/Invoke facade");
+    var former = ProfileRegion.FromProfile(native263, 8675309, 0, 1472, 352, blockY: 0, scale: 1);
+    var current = ProfileRegion.FromProfile(native264, 8675309, 0, 1472, 352, blockY: 0, scale: 1);
+    var id = ProfileGenerator.Biomes(current).Single();
+    Check(id == 189 && ProfileGenerator.HasBiome(current, id) && ProfileGenerator.BiomeName(current, id) == "ice_caves",
+        "26.4 Ice Caves through managed ProfileRegion");
+    Check(ProfileGenerator.BiomeName(former, ProfileGenerator.Biomes(former).Single()) == "mushroom_fields",
+        "26.3 Mushroom Fields through managed ProfileRegion");
+    for (int layer = 1; layer <= 6; layer++)
+        Check(ProfileGenerator.ClimateValues(former, layer).SequenceEqual(ProfileGenerator.ClimateValues(current, layer)),
+            "26.3 and 26.4 share the climate sampler");
+    Console.WriteLine("26.4 native-to-managed compatibility passed.");
+    var releases = ReleaseCatalog.Releases();
+    Check(releases.Count == 85 && releases.All(v => v.IsAvailable && v.ServerSha1?.Length == 40), "Exact release catalog");
+    Check(releases.Count(v => v.Era == ReleaseEra.Legacy) == 52 && releases.Count(v => v.Era == ReleaseEra.Modern) == 33,
+        "Legacy/Modern era boundaries");
+    var exact = ProfileRegion.FromRelease("26.4", 8675309, 1472, 352, blockY: 0);
+    Check(ProfileGenerator.BiomeName(exact, ProfileGenerator.Biomes(exact).Single()) == "ice_caves",
+        "Exact release handle through managed wrapper");
+    long[] seeds = [8675309, -1, 0, long.MinValue, long.MaxValue, 8675309];
+    Check(ProfileGenerator.SeedBiomes("26.4", seeds, 1472, 0, 352).SequenceEqual(
+        seeds.Select(s => ProfileGenerator.Biomes(exact with { Seed = s }).Single())),
+        "Native batch reinitializes noise and has no previous-seed cursor");
+    Check(ProfileGenerator.Climate6("26.3", 293, 2282, 5, -2839, quart: true)
+        .SequenceEqual([2268L, -231L, 4501L, 3023L, 3499L, -2220L]),
+        "Independent 26.3 depth 3499 fixture");
 }
 Console.WriteLine("Profile examples, climate bounds, noise registry, octave limits, 26.3 table, invalid tree and reload checks passed.");
 

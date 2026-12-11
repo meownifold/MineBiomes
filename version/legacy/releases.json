@@ -1,0 +1,579 @@
+{
+  "source": "https://piston-meta.mojang.com/mc/game/version_manifest_v2.json",
+  "scope": "Java Edition stable releases",
+  "family": "legacy",
+  "releases": [
+    {
+      "id": "1.7.2",
+      "recipe": "1.7",
+      "overworldMode": "layer_2d",
+      "launcherMetadataSha1": "c2e8ecbf355760a74c93d7210767fa043d53f27c",
+      "server": {
+        "sha1": "3716cac82982e7c2eb09f83028b555e9ea606002",
+        "size": 9163955,
+        "url": "https://launcher.mojang.com/v1/objects/3716cac82982e7c2eb09f83028b555e9ea606002/server.jar"
+      }
+    },
+    {
+      "id": "1.7.3",
+      "recipe": "1.7",
+      "overworldMode": "layer_2d",
+      "launcherMetadataSha1": "cd133f90b7e339c50b3cdce64188a51469c6a128",
+      "server": {
+        "sha1": "707857a7bc7bf54fe60d557cca71004c34aa07bb",
+        "size": 9170432,
+        "url": "https://launcher.mojang.com/v1/objects/707857a7bc7bf54fe60d557cca71004c34aa07bb/server.jar"
+      }
+    },
+    {
+      "id": "1.7.4",
+      "recipe": "1.7",
+      "overworldMode": "layer_2d",
+      "launcherMetadataSha1": "5db9d89cb6b89573384f324aa585b4c99525b37a",
+      "server": {
+        "sha1": "61220311cef80aecc4cd8afecd5f18ca6b9461ff",
+        "size": 9170551,
+        "url": "https://launcher.mojang.com/v1/objects/61220311cef80aecc4cd8afecd5f18ca6b9461ff/server.jar"
+      }
+    },
+    {
+      "id": "1.7.5",
+      "recipe": "1.7",
+      "overworldMode": "layer_2d",
+      "launcherMetadataSha1": "4afb628501a6a206b80a47ab4f29ea6b98caac90",
+      "server": {
+        "sha1": "e1d557b2e31ea881404e41b05ec15c810415e060",
+        "size": 9173673,
+        "url": "https://launcher.mojang.com/v1/objects/e1d557b2e31ea881404e41b05ec15c810415e060/server.jar"
+      }
+    },
+    {
+      "id": "1.7.6",
+      "recipe": "1.7",
+      "overworldMode": "layer_2d",
+      "launcherMetadataSha1": "b6dd3e6496ad415f0c57867dea1f97710d5f184c",
+      "server": {
+        "sha1": "41ea7757d4d7f74b95fc1ac20f919a8e521e910c",
+        "size": 9482170,
+        "url": "https://launcher.mojang.com/v1/objects/41ea7757d4d7f74b95fc1ac20f919a8e521e910c/server.jar"
+      }
+    },
+    {
+      "id": "1.7.7",
+      "recipe": "1.7",
+      "overworldMode": "layer_2d",
+      "launcherMetadataSha1": "47e228263557da73d0e2be803e5d83e5b246ae75",
+      "server": {
+        "sha1": "a6ffc1624da980986c6cc12a1ddc79ab1b025c62",
+        "size": 9482631,
+        "url": "https://launcher.mojang.com/v1/objects/a6ffc1624da980986c6cc12a1ddc79ab1b025c62/server.jar"
+      }
+    },
+    {
+      "id": "1.7.8",
+      "recipe": "1.7",
+      "overworldMode": "layer_2d",
+      "launcherMetadataSha1": "03d8e2e1c192d48ffc406cb7a483861cf26dfe25",
+      "server": {
+        "sha1": "c69ebfb84c2577661770371c4accdd5f87b8b21d",
+        "size": 9606088,
+        "url": "https://launcher.mojang.com/v1/objects/c69ebfb84c2577661770371c4accdd5f87b8b21d/server.jar"
+      }
+    },
+    {
+      "id": "1.7.9",
+      "recipe": "1.7",
+      "overworldMode": "layer_2d",
+      "launcherMetadataSha1": "5579bc9e25a9bb5e3187a2570693a0c6658edce4",
+      "server": {
+        "sha1": "4cec86a928ec171fdc0c6b40de2de102f21601b5",
+        "size": 9604581,
+        "url": "https://launcher.mojang.com/v1/objects/4cec86a928ec171fdc0c6b40de2de102f21601b5/server.jar"
+      }
+    },
+    {
+      "id": "1.7.10",
+      "recipe": "1.7",
+      "overworldMode": "layer_2d",
+      "launcherMetadataSha1": "ed5d8789ed29872ea2ef1c348302b0c55e3f3468",
+      "server": {
+        "sha1": "952438ac4e01b4d115c5fc38f891710c4941df29",
+        "size": 9605030,
+        "url": "https://launcher.mojang.com/v1/objects/952438ac4e01b4d115c5fc38f891710c4941df29/server.jar"
+      }
+    },
+    {
+      "id": "1.8",
+      "recipe": "1.8",
+      "overworldMode": "layer_2d",
+      "launcherMetadataSha1": "9eb165eef46294062d8698c8a78e8ac914949e7a",
+      "server": {
+        "sha1": "a028f00e678ee5c6aef0e29656dca091b5df11c7",
+        "size": 10375504,
+        "url": "https://launcher.mojang.com/v1/objects/a028f00e678ee5c6aef0e29656dca091b5df11c7/server.jar"
+      }
+    },
+    {
+      "id": "1.8.1",
+      "recipe": "1.8",
+      "overworldMode": "layer_2d",
+      "launcherMetadataSha1": "62f9f77f67fd7d6c92cfae57cecd445be14ccd4e",
+      "server": {
+        "sha1": "68bfb524888f7c0ab939025e07e5de08843dac0f",
+        "size": 7903505,
+        "url": "https://launcher.mojang.com/v1/objects/68bfb524888f7c0ab939025e07e5de08843dac0f/server.jar"
+      }
+    },
+    {
+      "id": "1.8.2",
+      "recipe": "1.8",
+      "overworldMode": "layer_2d",
+      "launcherMetadataSha1": "1e35829856a71261f5a7b2b3a83012c7434b2203",
+      "server": {
+        "sha1": "a37bdd5210137354ed1bfe3dac0a5b77fe08fe2e",
+        "size": 9778127,
+        "url": "https://launcher.mojang.com/v1/objects/a37bdd5210137354ed1bfe3dac0a5b77fe08fe2e/server.jar"
+      }
+    },
+    {
+      "id": "1.8.3",
+      "recipe": "1.8",
+      "overworldMode": "layer_2d",
+      "launcherMetadataSha1": "413ad8fdcf8f29f4f1c2b4425aa0dade00f75dd4",
+      "server": {
+        "sha1": "163ba351cb86f6390450bb2a67fafeb92b6c0f2f",
+        "size": 9778206,
+        "url": "https://launcher.mojang.com/v1/objects/163ba351cb86f6390450bb2a67fafeb92b6c0f2f/server.jar"
+      }
+    },
+    {
+      "id": "1.8.4",
+      "recipe": "1.8",
+      "overworldMode": "layer_2d",
+      "launcherMetadataSha1": "043b84efde9fc25d849e979329c03101ac9b7795",
+      "server": {
+        "sha1": "dd4b5eba1c79500390e0b0f45162fa70d38f8a3d",
+        "size": 9779346,
+        "url": "https://launcher.mojang.com/v1/objects/dd4b5eba1c79500390e0b0f45162fa70d38f8a3d/server.jar"
+      }
+    },
+    {
+      "id": "1.8.5",
+      "recipe": "1.8",
+      "overworldMode": "layer_2d",
+      "launcherMetadataSha1": "16da5f5be7478f3602c25182a90f2057ba2f60d8",
+      "server": {
+        "sha1": "ea6dd23658b167dbc0877015d1072cac21ab6eee",
+        "size": 9781878,
+        "url": "https://launcher.mojang.com/v1/objects/ea6dd23658b167dbc0877015d1072cac21ab6eee/server.jar"
+      }
+    },
+    {
+      "id": "1.8.6",
+      "recipe": "1.8",
+      "overworldMode": "layer_2d",
+      "launcherMetadataSha1": "acccbb056a3e8f3086c4614974fb3a894317853a",
+      "server": {
+        "sha1": "2bd44b53198f143fb278f8bec3a505dad0beacd2",
+        "size": 9780573,
+        "url": "https://launcher.mojang.com/v1/objects/2bd44b53198f143fb278f8bec3a505dad0beacd2/server.jar"
+      }
+    },
+    {
+      "id": "1.8.7",
+      "recipe": "1.8",
+      "overworldMode": "layer_2d",
+      "launcherMetadataSha1": "7152f102903cd3ce7514d84c8ac98efecac30839",
+      "server": {
+        "sha1": "35c59e16d1f3b751cd20b76b9b8a19045de363a9",
+        "size": 9780646,
+        "url": "https://launcher.mojang.com/v1/objects/35c59e16d1f3b751cd20b76b9b8a19045de363a9/server.jar"
+      }
+    },
+    {
+      "id": "1.8.8",
+      "recipe": "1.8",
+      "overworldMode": "layer_2d",
+      "launcherMetadataSha1": "690172f1227e1c1d2fa8fceadd0f578f7851a69e",
+      "server": {
+        "sha1": "5fafba3f58c40dc51b5c3ca72a98f62dfdae1db7",
+        "size": 8322852,
+        "url": "https://launcher.mojang.com/v1/objects/5fafba3f58c40dc51b5c3ca72a98f62dfdae1db7/server.jar"
+      }
+    },
+    {
+      "id": "1.8.9",
+      "recipe": "1.8",
+      "overworldMode": "layer_2d",
+      "launcherMetadataSha1": "d546f1707a3f2b7d034eece5ea2e311eda875787",
+      "server": {
+        "sha1": "b58b2ceb36e01bcd8dbf49c8fb66c55a9f0676cd",
+        "size": 8320755,
+        "url": "https://launcher.mojang.com/v1/objects/b58b2ceb36e01bcd8dbf49c8fb66c55a9f0676cd/server.jar"
+      }
+    },
+    {
+      "id": "1.9",
+      "recipe": "1.9",
+      "overworldMode": "layer_2d",
+      "launcherMetadataSha1": "9178828493e41a24452841039710f05728c466d6",
+      "server": {
+        "sha1": "b4d449cf2918e0f3bd8aa18954b916a4d1880f0d",
+        "size": 8848015,
+        "url": "https://piston-data.mojang.com/v1/objects/b4d449cf2918e0f3bd8aa18954b916a4d1880f0d/server.jar"
+      }
+    },
+    {
+      "id": "1.9.1",
+      "recipe": "1.9",
+      "overworldMode": "layer_2d",
+      "launcherMetadataSha1": "fdca0cf4bdab9959fce30413202a00a1bce35be5",
+      "server": {
+        "sha1": "bf95d9118d9b4b827f524c878efd275125b56181",
+        "size": 8848010,
+        "url": "https://piston-data.mojang.com/v1/objects/bf95d9118d9b4b827f524c878efd275125b56181/server.jar"
+      }
+    },
+    {
+      "id": "1.9.2",
+      "recipe": "1.9",
+      "overworldMode": "layer_2d",
+      "launcherMetadataSha1": "9623ca73a57c6d183a28513c894c2337cfe65995",
+      "server": {
+        "sha1": "2b95cc7b136017e064c46d04a5825fe4cfa1be30",
+        "size": 8848002,
+        "url": "https://piston-data.mojang.com/v1/objects/2b95cc7b136017e064c46d04a5825fe4cfa1be30/server.jar"
+      }
+    },
+    {
+      "id": "1.9.3",
+      "recipe": "1.9",
+      "overworldMode": "layer_2d",
+      "launcherMetadataSha1": "4d37195227760207d397224c509ded4b0c68ea37",
+      "server": {
+        "sha1": "8e897b6b6d784f745332644f4d104f7a6e737ccf",
+        "size": 9399056,
+        "url": "https://piston-data.mojang.com/v1/objects/8e897b6b6d784f745332644f4d104f7a6e737ccf/server.jar"
+      }
+    },
+    {
+      "id": "1.9.4",
+      "recipe": "1.9",
+      "overworldMode": "layer_2d",
+      "launcherMetadataSha1": "b1a314ce2b67b3639bd6407ddcd549ce236de6f6",
+      "server": {
+        "sha1": "edbb7b1758af33d365bf835eb9d13de005b1e274",
+        "size": 9399053,
+        "url": "https://piston-data.mojang.com/v1/objects/edbb7b1758af33d365bf835eb9d13de005b1e274/server.jar"
+      }
+    },
+    {
+      "id": "1.10",
+      "recipe": "1.10",
+      "overworldMode": "layer_2d",
+      "launcherMetadataSha1": "a827abf9c022a08ed9c4c7807a8c1b7f2f05deca",
+      "server": {
+        "sha1": "a96617ffdf5dabbb718ab11a9a68e50545fc5bee",
+        "size": 9459395,
+        "url": "https://piston-data.mojang.com/v1/objects/a96617ffdf5dabbb718ab11a9a68e50545fc5bee/server.jar"
+      }
+    },
+    {
+      "id": "1.10.1",
+      "recipe": "1.10",
+      "overworldMode": "layer_2d",
+      "launcherMetadataSha1": "9c23be6c5a48ab7dc7698586b5d7177fff4b441a",
+      "server": {
+        "sha1": "cb4c6f9f51a845b09a8861cdbe0eea3ff6996dee",
+        "size": 9459770,
+        "url": "https://piston-data.mojang.com/v1/objects/cb4c6f9f51a845b09a8861cdbe0eea3ff6996dee/server.jar"
+      }
+    },
+    {
+      "id": "1.10.2",
+      "recipe": "1.10",
+      "overworldMode": "layer_2d",
+      "launcherMetadataSha1": "819460dcabf1a2e41b0cf65d342b18ad8dc12281",
+      "server": {
+        "sha1": "3d501b23df53c548254f5e3f66492d178a48db63",
+        "size": 9459897,
+        "url": "https://piston-data.mojang.com/v1/objects/3d501b23df53c548254f5e3f66492d178a48db63/server.jar"
+      }
+    },
+    {
+      "id": "1.11",
+      "recipe": "1.11",
+      "overworldMode": "layer_2d",
+      "launcherMetadataSha1": "935062464617c9904d20045065515cfd3f1b76d2",
+      "server": {
+        "sha1": "48820c84cb1ed502cb5b2fe23b8153d5e4fa61c0",
+        "size": 9713666,
+        "url": "https://piston-data.mojang.com/v1/objects/48820c84cb1ed502cb5b2fe23b8153d5e4fa61c0/server.jar"
+      }
+    },
+    {
+      "id": "1.11.1",
+      "recipe": "1.11",
+      "overworldMode": "layer_2d",
+      "launcherMetadataSha1": "b244f9fc1721a2ac90b6e12220f5e40246d2c84d",
+      "server": {
+        "sha1": "1f97bd101e508d7b52b3d6a7879223b000b5eba0",
+        "size": 9720769,
+        "url": "https://piston-data.mojang.com/v1/objects/1f97bd101e508d7b52b3d6a7879223b000b5eba0/server.jar"
+      }
+    },
+    {
+      "id": "1.11.2",
+      "recipe": "1.11",
+      "overworldMode": "layer_2d",
+      "launcherMetadataSha1": "fa3f6d94a9fad648ff97d18fd710997261a421e8",
+      "server": {
+        "sha1": "f00c294a1576e03fddcac777c3cf4c7d404c4ba4",
+        "size": 9720835,
+        "url": "https://piston-data.mojang.com/v1/objects/f00c294a1576e03fddcac777c3cf4c7d404c4ba4/server.jar"
+      }
+    },
+    {
+      "id": "1.12",
+      "recipe": "1.12",
+      "overworldMode": "layer_2d",
+      "launcherMetadataSha1": "da76e0a25ffccf2765f9e86ce61c063e44b2183b",
+      "server": {
+        "sha1": "8494e844e911ea0d63878f64da9dcc21f53a3463",
+        "size": 30202458,
+        "url": "https://piston-data.mojang.com/v1/objects/8494e844e911ea0d63878f64da9dcc21f53a3463/server.jar"
+      }
+    },
+    {
+      "id": "1.12.1",
+      "recipe": "1.12",
+      "overworldMode": "layer_2d",
+      "launcherMetadataSha1": "5b3e7d137ea360e1d418f0cf68de160acf93fbff",
+      "server": {
+        "sha1": "561c7b2d54bae80cc06b05d950633a9ac95da816",
+        "size": 30221337,
+        "url": "https://piston-data.mojang.com/v1/objects/561c7b2d54bae80cc06b05d950633a9ac95da816/server.jar"
+      }
+    },
+    {
+      "id": "1.12.2",
+      "recipe": "1.12",
+      "overworldMode": "layer_2d",
+      "launcherMetadataSha1": "832d95b9f40699d4961394dcf6cf549e65f15dc5",
+      "server": {
+        "sha1": "886945bfb2b978778c3a0288fd7fab09d315b25f",
+        "size": 30222121,
+        "url": "https://piston-data.mojang.com/v1/objects/886945bfb2b978778c3a0288fd7fab09d315b25f/server.jar"
+      }
+    },
+    {
+      "id": "1.13",
+      "recipe": "1.13",
+      "overworldMode": "layer_2d",
+      "launcherMetadataSha1": "c24c2fd37c8ca2e1c18721e2c77caf4d24c87f92",
+      "server": {
+        "sha1": "d0caafb8438ebd206f99930cfaecfa6c9a13dca0",
+        "size": 32649675,
+        "url": "https://piston-data.mojang.com/v1/objects/d0caafb8438ebd206f99930cfaecfa6c9a13dca0/server.jar"
+      }
+    },
+    {
+      "id": "1.13.1",
+      "recipe": "1.13",
+      "overworldMode": "layer_2d",
+      "launcherMetadataSha1": "f37fe6f0912ddb7ac3e7d5201a73d56ce170a57f",
+      "server": {
+        "sha1": "fe123682e9cb30031eae351764f653500b7396c9",
+        "size": 33832589,
+        "url": "https://piston-data.mojang.com/v1/objects/fe123682e9cb30031eae351764f653500b7396c9/server.jar"
+      }
+    },
+    {
+      "id": "1.13.2",
+      "recipe": "1.13",
+      "overworldMode": "layer_2d",
+      "launcherMetadataSha1": "fa3ddc22146c46bfeb0e9d322c6f83b937e25005",
+      "server": {
+        "sha1": "3737db93722a9e39eeada7c27e7aca28b144ffa7",
+        "size": 33835116,
+        "url": "https://piston-data.mojang.com/v1/objects/3737db93722a9e39eeada7c27e7aca28b144ffa7/server.jar"
+      }
+    },
+    {
+      "id": "1.14",
+      "recipe": "1.14",
+      "overworldMode": "layer_2d",
+      "launcherMetadataSha1": "0fd01dd81eaa451d3130b1cf025a10f129585b10",
+      "server": {
+        "sha1": "f1a0073671057f01aa843443fef34330281333ce",
+        "size": 35914001,
+        "url": "https://piston-data.mojang.com/v1/objects/f1a0073671057f01aa843443fef34330281333ce/server.jar"
+      }
+    },
+    {
+      "id": "1.14.1",
+      "recipe": "1.14",
+      "overworldMode": "layer_2d",
+      "launcherMetadataSha1": "183e49ba0fabb5ef8a304f8f5907fa887f40c466",
+      "server": {
+        "sha1": "ed76d597a44c5266be2a7fcd77a8270f1f0bc118",
+        "size": 35927691,
+        "url": "https://piston-data.mojang.com/v1/objects/ed76d597a44c5266be2a7fcd77a8270f1f0bc118/server.jar"
+      }
+    },
+    {
+      "id": "1.14.2",
+      "recipe": "1.14",
+      "overworldMode": "layer_2d",
+      "launcherMetadataSha1": "83299b3bf3139ebd9ae5547b3144dcf68d4cb1fd",
+      "server": {
+        "sha1": "808be3869e2ca6b62378f9f4b33c946621620019",
+        "size": 35932967,
+        "url": "https://piston-data.mojang.com/v1/objects/808be3869e2ca6b62378f9f4b33c946621620019/server.jar"
+      }
+    },
+    {
+      "id": "1.14.3",
+      "recipe": "1.14",
+      "overworldMode": "layer_2d",
+      "launcherMetadataSha1": "e21618620e02be5a14543d1d17ffdba941d09aa8",
+      "server": {
+        "sha1": "d0d0fe2b1dc6ab4c65554cb734270872b72dadd6",
+        "size": 35952401,
+        "url": "https://piston-data.mojang.com/v1/objects/d0d0fe2b1dc6ab4c65554cb734270872b72dadd6/server.jar"
+      }
+    },
+    {
+      "id": "1.14.4",
+      "recipe": "1.14",
+      "overworldMode": "layer_2d",
+      "launcherMetadataSha1": "be146d5f66a3627ed0a87c234c4d8dde8ab35098",
+      "server": {
+        "sha1": "3dc3d84a581f14691199cf6831b71ed1296a9fdf",
+        "size": 35958734,
+        "url": "https://piston-data.mojang.com/v1/objects/3dc3d84a581f14691199cf6831b71ed1296a9fdf/server.jar"
+      }
+    },
+    {
+      "id": "1.15",
+      "recipe": "1.15",
+      "overworldMode": "constant_column",
+      "launcherMetadataSha1": "833322370ab320e77717097082effe1d124d48bd",
+      "server": {
+        "sha1": "e9f105b3c5c7e85c7b445249a93362a22f62442d",
+        "size": 36164465,
+        "url": "https://piston-data.mojang.com/v1/objects/e9f105b3c5c7e85c7b445249a93362a22f62442d/server.jar"
+      }
+    },
+    {
+      "id": "1.15.1",
+      "recipe": "1.15",
+      "overworldMode": "constant_column",
+      "launcherMetadataSha1": "18c3063de87ae126b4e017121219ba802be0755b",
+      "server": {
+        "sha1": "4d1826eebac84847c71a77f9349cc22afd0cf0a1",
+        "size": 36164938,
+        "url": "https://piston-data.mojang.com/v1/objects/4d1826eebac84847c71a77f9349cc22afd0cf0a1/server.jar"
+      }
+    },
+    {
+      "id": "1.15.2",
+      "recipe": "1.15",
+      "overworldMode": "constant_column",
+      "launcherMetadataSha1": "e9d0adb8f642abe422909ede50f651b2b58a3573",
+      "server": {
+        "sha1": "bb2b6b1aefcd70dfd1892149ac3a215f6c636b07",
+        "size": 36175593,
+        "url": "https://piston-data.mojang.com/v1/objects/bb2b6b1aefcd70dfd1892149ac3a215f6c636b07/server.jar"
+      }
+    },
+    {
+      "id": "1.16",
+      "recipe": "1.16.1",
+      "overworldMode": "constant_column",
+      "launcherMetadataSha1": "e9d21d375f9c961f0e9731d4e463306d76e77c48",
+      "server": {
+        "sha1": "a0d03225615ba897619220e256a266cb33a44b6b",
+        "size": 37968865,
+        "url": "https://piston-data.mojang.com/v1/objects/a0d03225615ba897619220e256a266cb33a44b6b/server.jar"
+      }
+    },
+    {
+      "id": "1.16.1",
+      "recipe": "1.16.1",
+      "overworldMode": "constant_column",
+      "launcherMetadataSha1": "54fa3af57d041d2771e66d390197b2c0288e697c",
+      "server": {
+        "sha1": "a412fd69db1f81db3f511c1463fd304675244077",
+        "size": 37968964,
+        "url": "https://piston-data.mojang.com/v1/objects/a412fd69db1f81db3f511c1463fd304675244077/server.jar"
+      }
+    },
+    {
+      "id": "1.16.2",
+      "recipe": "1.16",
+      "overworldMode": "constant_column",
+      "launcherMetadataSha1": "998d9ef5770d05c20d760dc16cf85151f35009f2",
+      "server": {
+        "sha1": "c5f6fb23c3876461d46ec380421e42b289789530",
+        "size": 37942337,
+        "url": "https://piston-data.mojang.com/v1/objects/c5f6fb23c3876461d46ec380421e42b289789530/server.jar"
+      }
+    },
+    {
+      "id": "1.16.3",
+      "recipe": "1.16",
+      "overworldMode": "constant_column",
+      "launcherMetadataSha1": "6485dd131ef68c968041a9f6fd73094b027e42e1",
+      "server": {
+        "sha1": "f02f4473dbf152c23d7d484952121db0b36698cb",
+        "size": 37942656,
+        "url": "https://piston-data.mojang.com/v1/objects/f02f4473dbf152c23d7d484952121db0b36698cb/server.jar"
+      }
+    },
+    {
+      "id": "1.16.4",
+      "recipe": "1.16",
+      "overworldMode": "constant_column",
+      "launcherMetadataSha1": "596ad61fda7612d9edf8881cf81869276bdb7f82",
+      "server": {
+        "sha1": "35139deedbd5182953cf1caa23835da59ca3d7cd",
+        "size": 37961464,
+        "url": "https://piston-data.mojang.com/v1/objects/35139deedbd5182953cf1caa23835da59ca3d7cd/server.jar"
+      }
+    },
+    {
+      "id": "1.16.5",
+      "recipe": "1.16",
+      "overworldMode": "constant_column",
+      "launcherMetadataSha1": "fba9f7833e858a1257d810d21a3a9e3c967f9077",
+      "server": {
+        "sha1": "1b557e7b033b583cd9f66746b7a9ab1ec1673ced",
+        "size": 37962360,
+        "url": "https://piston-data.mojang.com/v1/objects/1b557e7b033b583cd9f66746b7a9ab1ec1673ced/server.jar"
+      }
+    },
+    {
+      "id": "1.17",
+      "recipe": "1.17",
+      "overworldMode": "constant_column",
+      "launcherMetadataSha1": "0d9ace8a2ecfd1f4c782786f4b985a499240ff12",
+      "server": {
+        "sha1": "0a269b5f2c5b93b1712d0f5dc43b6182b9ab254e",
+        "size": 43621201,
+        "url": "https://piston-data.mojang.com/v1/objects/0a269b5f2c5b93b1712d0f5dc43b6182b9ab254e/server.jar"
+      }
+    },
+    {
+      "id": "1.17.1",
+      "recipe": "1.17",
+      "overworldMode": "constant_column",
+      "launcherMetadataSha1": "e0e7ab5ed6f55bbd874ef95be3c9356d67e64b57",
+      "server": {
+        "sha1": "a16d67e5807f57fc4e550299cf20226194497dc2",
+        "size": 43626592,
+        "url": "https://piston-data.mojang.com/v1/objects/a16d67e5807f57fc4e550299cf20226194497dc2/server.jar"
+      }
+    }
+  ]
+}

@@ -1,0 +1,220 @@
+{
+  "tiles": [
+    [
+      -2492997386863441599,
+      -98917,
+      0,
+      131426,
+      5,
+      5
+    ],
+    [
+      8675309,
+      -1027,
+      0,
+      -1537,
+      71,
+      65
+    ],
+    [
+      8675309,
+      -465,
+      68,
+      -769,
+      33,
+      29
+    ],
+    [
+      8675309,
+      -152,
+      127,
+      -256,
+      25,
+      23
+    ],
+    [
+      8675309,
+      97,
+      255,
+      -11,
+      33,
+      35
+    ],
+    [
+      8675309,
+      461,
+      -38,
+      509,
+      23,
+      25
+    ],
+    [
+      8675309,
+      921,
+      255,
+      1019,
+      24,
+      20
+    ],
+    [
+      0,
+      -95015,
+      64,
+      627,
+      30,
+      29
+    ],
+    [
+      -1,
+      -3903,
+      92,
+      1457,
+      13,
+      17
+    ],
+    [
+      -7046029254386353131,
+      -7,
+      0,
+      -16,
+      43,
+      39
+    ],
+    [
+      293,
+      29999983,
+      127,
+      -30000000,
+      18,
+      17
+    ],
+    [
+      514,
+      -30000000,
+      0,
+      29999984,
+      1,
+      17
+    ],
+    [
+      -1,
+      -17,
+      255,
+      -8,
+      19,
+      1
+    ]
+  ],
+  "versions": [
+    {
+      "release": "1.15",
+      "server_sha1": "e9f105b3c5c7e85c7b445249a93362a22f62442d",
+      "mappings_sha1": "25ff0e2b1104b8f06fe55b7675dd11b05c72f5f4",
+      "metadata_sha1": "833322370ab320e77717097082effe1d124d48bd",
+      "points": 11492,
+      "mismatches": 0,
+      "examples": [],
+      "oracle_sha256": "10d9b37335e967798090cca7db12daad338b29489096528b6d4371b366051805"
+    },
+    {
+      "release": "1.15.1",
+      "server_sha1": "4d1826eebac84847c71a77f9349cc22afd0cf0a1",
+      "mappings_sha1": "3a818e8d2f85b4a1ca6a35bac57be84e81d907a7",
+      "metadata_sha1": "18c3063de87ae126b4e017121219ba802be0755b",
+      "points": 11492,
+      "mismatches": 0,
+      "examples": [],
+      "oracle_sha256": "10d9b37335e967798090cca7db12daad338b29489096528b6d4371b366051805"
+    },
+    {
+      "release": "1.15.2",
+      "server_sha1": "bb2b6b1aefcd70dfd1892149ac3a215f6c636b07",
+      "mappings_sha1": "8ccf85df7a3a1f1119352b21e9a2f6894f6c3f3a",
+      "metadata_sha1": "e9d0adb8f642abe422909ede50f651b2b58a3573",
+      "points": 11492,
+      "mismatches": 0,
+      "examples": [],
+      "oracle_sha256": "10d9b37335e967798090cca7db12daad338b29489096528b6d4371b366051805"
+    },
+    {
+      "release": "1.16",
+      "server_sha1": "a0d03225615ba897619220e256a266cb33a44b6b",
+      "mappings_sha1": "11120c39da4df293c4bd020896391fb9ddd6c2ba",
+      "metadata_sha1": "e9d21d375f9c961f0e9731d4e463306d76e77c48",
+      "points": 11492,
+      "mismatches": 0,
+      "examples": [],
+      "oracle_sha256": "10d9b37335e967798090cca7db12daad338b29489096528b6d4371b366051805"
+    },
+    {
+      "release": "1.16.1",
+      "server_sha1": "a412fd69db1f81db3f511c1463fd304675244077",
+      "mappings_sha1": "11120c39da4df293c4bd020896391fb9ddd6c2ba",
+      "metadata_sha1": "54fa3af57d041d2771e66d390197b2c0288e697c",
+      "points": 11492,
+      "mismatches": 0,
+      "examples": [],
+      "oracle_sha256": "10d9b37335e967798090cca7db12daad338b29489096528b6d4371b366051805"
+    },
+    {
+      "release": "1.16.2",
+      "server_sha1": "c5f6fb23c3876461d46ec380421e42b289789530",
+      "mappings_sha1": "40337a76c8486473e5990f7bb44b13bc08b69e7a",
+      "metadata_sha1": "998d9ef5770d05c20d760dc16cf85151f35009f2",
+      "points": 11492,
+      "mismatches": 0,
+      "examples": [],
+      "oracle_sha256": "10d9b37335e967798090cca7db12daad338b29489096528b6d4371b366051805"
+    },
+    {
+      "release": "1.16.3",
+      "server_sha1": "f02f4473dbf152c23d7d484952121db0b36698cb",
+      "mappings_sha1": "e75ff1e729aec4a3ec6a94fe1ddd2f5a87a2fd00",
+      "metadata_sha1": "6485dd131ef68c968041a9f6fd73094b027e42e1",
+      "points": 11492,
+      "mismatches": 0,
+      "examples": [],
+      "oracle_sha256": "10d9b37335e967798090cca7db12daad338b29489096528b6d4371b366051805"
+    },
+    {
+      "release": "1.16.4",
+      "server_sha1": "35139deedbd5182953cf1caa23835da59ca3d7cd",
+      "mappings_sha1": "d9ae0e8e28475254855430ff051daaa0dd041a08",
+      "metadata_sha1": "596ad61fda7612d9edf8881cf81869276bdb7f82",
+      "points": 11492,
+      "mismatches": 0,
+      "examples": [],
+      "oracle_sha256": "10d9b37335e967798090cca7db12daad338b29489096528b6d4371b366051805"
+    },
+    {
+      "release": "1.16.5",
+      "server_sha1": "1b557e7b033b583cd9f66746b7a9ab1ec1673ced",
+      "mappings_sha1": "41285beda6d251d190f2bf33beadd4fee187df7a",
+      "metadata_sha1": "fba9f7833e858a1257d810d21a3a9e3c967f9077",
+      "points": 11492,
+      "mismatches": 0,
+      "examples": [],
+      "oracle_sha256": "10d9b37335e967798090cca7db12daad338b29489096528b6d4371b366051805"
+    },
+    {
+      "release": "1.17",
+      "server_sha1": "0a269b5f2c5b93b1712d0f5dc43b6182b9ab254e",
+      "mappings_sha1": "84d80036e14bc5c7894a4fad9dd9f367d3000334",
+      "metadata_sha1": "0d9ace8a2ecfd1f4c782786f4b985a499240ff12",
+      "points": 11492,
+      "mismatches": 0,
+      "examples": [],
+      "oracle_sha256": "10d9b37335e967798090cca7db12daad338b29489096528b6d4371b366051805"
+    },
+    {
+      "release": "1.17.1",
+      "server_sha1": "a16d67e5807f57fc4e550299cf20226194497dc2",
+      "mappings_sha1": "f6cae1c5c1255f68ba4834b16a0da6a09621fe13",
+      "metadata_sha1": "e0e7ab5ed6f55bbd874ef95be3c9356d67e64b57",
+      "points": 11492,
+      "mismatches": 0,
+      "examples": [],
+      "oracle_sha256": "10d9b37335e967798090cca7db12daad338b29489096528b6d4371b366051805"
+    }
+  ]
+}

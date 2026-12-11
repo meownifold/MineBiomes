@@ -1,6 +1,6 @@
 # 为新 Minecraft 版本创建配置
 
-确认新版本沿用某个内置版本的生成算法后，复制 [compatible-version.json](examples/compatible-version.json)。修改 `id` 和 `displayName`，把 `generatorVersion` 填为已验证兼容的内置版本名称。内置 1.18 及更新版本的主世界使用共用的气候采样和群系分类入口。配置文件可以分别选用采样规则和群系表，也可以覆盖噪声参数。
+内置版本由 version/ 下的类型化代码注册，不需要为每个版本写 JSON。对实验配置，确认目标沿用某个内置版本的生成算法后，复制 [compatible-version.json](examples/compatible-version.json)。修改 `id` 和 `displayName`，把 `generatorVersion` 填为已验证兼容的内置版本名称。内置 1.18 及更新版本的主世界使用共用的气候采样和群系分类入口。配置文件可以分别选用采样规则和群系表，也可以覆盖噪声参数。
 
 将 JSON 保存到 `%LOCALAPPDATA%\CubiomesViewer\Profiles\` 并在 WinUI 查看器中重载配置。也可以直接在查看器里打开一个 JSON 文件。每个文件定义一个版本。目录加载按文件名顺序处理，遇到错误会显示文件名和原因，其余有效配置仍可选。
 
@@ -15,7 +15,7 @@
 | `defaultScale` | 每像素方块数，可以是 `1`、`4`、`16`、`64` 或 `256`，默认 `4`。 |
 | `largeBiomes` | 默认 `false`，设为 `true` 时启用原生生成器的大型生物群系选项。 |
 | `enableStructures` | 自定义版本默认 `false`。确认结构放置及其地形、生物群系条件也沿用基础版本后，可以设为 `true`。 |
-| `climateSampling` | 可选。默认 `"auto"`，随 `generatorVersion` 选择。显式指定 `"1.18"` 使用 1.18 至 26.2 的混合精度规则，`"26.3"` 使用 26.3 的单精度噪声累加和密度计算规则。 |
+| `climateSampling` | 可选。默认 `"auto"`，随 `generatorVersion` 选择。显式 `"1.18"` 是兼容字段，选择共用 FP64 噪声路径，并非所有 1.18 补丁的精确语义；`"26.3"` 选择 FP64 坐标和 FP32 插值/累加路径。精确版的细节以注册器为准。 |
 | `noiseParameters` | 可选，覆盖现代主世界各气候噪声源的资源名、起始八度及振幅。 |
 | `biomeTableVersion` | 可选，用指定的内置现代版本分配群系。省略时使用 `generatorVersion` 的表。与 `biomeTable` 互斥。 |
 | `biomeTable` | 可选，相对配置目录的 JSON 路径，引用现代主世界的完整六维最近邻群系表。 |
@@ -23,7 +23,7 @@
 
 ## 为 26.3 正式版分别选择采样规则和群系表
 
-[modern-release-profile.json](examples/modern-release-profile.json) 使用 26.2 的噪声资源和八度参数，明确选择 `"climateSampling": "26.3"` 与 `"biomeTableVersion": "26.3"`。内置 26.3 默认使用同一套采样规则和正式版群系表。显式采样规则、内置表选择和外部表配置均要求包含主世界，并关闭结构查询。1:1 和 1:4 气候图层采用与群系查询相同的坐标规则。更粗的地图比例保留不做水平偏移的预览采样。
+[modern-release-profile.json](examples/modern-release-profile.json) 使用 26.2 的噪声资源和八度参数，明确选择 `"climateSampling": "26.3"` 与 `"biomeTableVersion": "26.3"`。内置 26.3 默认使用同一套采样规则和正式版群系表；26.4 复用采样，换成正式树和半开区间规则。显式采样规则、内置表选择和外部表配置均要求包含主世界，并关闭结构查询。1:1 和 1:4 气候图层采用与群系查询相同的坐标规则。更粗的地图比例保留不做水平偏移的预览采样。
 
 ## 加载外部群系表
 

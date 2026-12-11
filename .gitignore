@@ -1,3 +1,6 @@
 bin/
 obj/
 build/
+/local-indexes/
+/build-*/
+__pycache__/

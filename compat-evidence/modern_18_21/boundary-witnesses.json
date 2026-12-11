@@ -1,0 +1,129 @@
+{
+  "points": [
+    "42 -131310 -23 20059",
+    "42 -155957 -59 -186250",
+    "42 492210 28 -235714",
+    "42 -300819 23 -353919",
+    "42 -394660 -41 158925",
+    "42 351601 99 120370"
+  ],
+  "versions": [
+    {
+      "release": "1.18.2",
+      "server_sha1": "c8f83c5655308435b3dcf03c06d9fe8740a77469",
+      "biomes": [
+        "swamp",
+        "bamboo_jungle",
+        "deep_ocean",
+        "meadow",
+        "dark_forest",
+        "dark_forest"
+      ],
+      "differences": []
+    },
+    {
+      "release": "1.19",
+      "server_sha1": "e00c4052dac1d59a1188b2aa9d5a87113aaf1122",
+      "biomes": [
+        "mangrove_swamp",
+        "deep_dark",
+        "deep_cold_ocean",
+        "meadow",
+        "dark_forest",
+        "dark_forest"
+      ],
+      "differences": []
+    },
+    {
+      "release": "1.19.2",
+      "server_sha1": "f69c284232d7c7580bd89a5a4931c3581eae1378",
+      "biomes": [
+        "mangrove_swamp",
+        "deep_dark",
+        "deep_cold_ocean",
+        "meadow",
+        "dark_forest",
+        "dark_forest"
+      ],
+      "differences": []
+    },
+    {
+      "release": "1.19.3",
+      "server_sha1": "c9df48efed58511cdd0213c56b9013a7b5c9ac1f",
+      "biomes": [
+        "mangrove_swamp",
+        "deep_dark",
+        "deep_ocean",
+        "meadow",
+        "dark_forest",
+        "dark_forest"
+      ],
+      "differences": []
+    },
+    {
+      "release": "1.19.4",
+      "server_sha1": "8f3112a1049751cc472ec13e397eade5336ca7ae",
+      "biomes": [
+        "mangrove_swamp",
+        "deep_dark",
+        "deep_ocean",
+        "meadow",
+        "dark_forest",
+        "dark_forest"
+      ],
+      "differences": []
+    },
+    {
+      "release": "1.20",
+      "server_sha1": "15c777e2cfe0556eef19aab534b186c0c6f277e1",
+      "biomes": [
+        "mangrove_swamp",
+        "deep_dark",
+        "deep_ocean",
+        "cherry_grove",
+        "dark_forest",
+        "dark_forest"
+      ],
+      "differences": []
+    },
+    {
+      "release": "1.21.3",
+      "server_sha1": "45810d238246d90e811d896f87b14695b7fb6839",
+      "biomes": [
+        "mangrove_swamp",
+        "deep_dark",
+        "deep_ocean",
+        "cherry_grove",
+        "dark_forest",
+        "dark_forest"
+      ],
+      "differences": []
+    },
+    {
+      "release": "1.21.4",
+      "server_sha1": "4707d00eb834b446575d89a61a11b5d548d8c001",
+      "biomes": [
+        "mangrove_swamp",
+        "deep_dark",
+        "deep_ocean",
+        "cherry_grove",
+        "pale_garden",
+        "dark_forest"
+      ],
+      "differences": []
+    },
+    {
+      "release": "1.21.5",
+      "server_sha1": "e6ec2f64e6080b9b5d9b471b291c33cc7f509733",
+      "biomes": [
+        "mangrove_swamp",
+        "deep_dark",
+        "deep_ocean",
+        "cherry_grove",
+        "pale_garden",
+        "pale_garden"
+      ],
+      "differences": []
+    }
+  ]
+}
